@@ -1,0 +1,830 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Display&amp;family=DM+Serif+Display:ital@0;1&amp;family=Spectral:ital,wght@0,300;0,400;0,500;1,400&amp;family=JetBrains+Mono:wght@400;500&amp;family=Petit+Formal+Script&amp;display=swap" rel="stylesheet">
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html { scroll-behavior:smooth; }
+  body { background:#cdbb9c url('assets/parchment-bg.jpg') center center / cover no-repeat fixed; }
+  a { color:#9a6a15; text-decoration:none; }
+  a:hover { color:#8f2d2d; }
+  ::selection { background:#8f2d2d; color:#f4ecd9; }
+  @keyframes fadeUp { from{ opacity:0; transform:translateY(14px);} to{ opacity:1; transform:translateY(0);} }
+  @keyframes introBackdrop { 0%{ opacity:1; } 82%{ opacity:1; } 100%{ opacity:0; visibility:hidden; } }
+  @keyframes introUnroll {
+    0%   { height:52px; }
+    12%  { height:52px; }
+    58%  { height:78vh; }
+    82%  { height:78vh; }
+    100% { height:78vh; }
+  }
+  @keyframes introSheetFade { 0%{ opacity:1; } 88%{ opacity:1; } 100%{ opacity:0; } }
+  @keyframes introMark {
+    0%{ opacity:0; transform:translateY(10px); }
+    34%{ opacity:0; transform:translateY(10px); }
+    58%{ opacity:1; transform:translateY(0); }
+    82%{ opacity:1; transform:translateY(0); }
+    100%{ opacity:0; }
+  }
+  @keyframes introRollGlow { 0%,100%{ box-shadow:0 0 18px rgba(0,0,0,.5); } 50%{ box-shadow:0 0 26px rgba(0,0,0,.65); } }
+  @keyframes reviewFade { from{ opacity:0; transform:translateY(8px); } to{ opacity:1; transform:translateY(0); } }
+</style>
+</helmet>
+
+<div style="font-family:'Spectral',serif; background:transparent; color:#2a2318; min-height:100vh;">
+
+  <!-- ================= INTRO PERGAMENT ================= -->
+  <sc-if value="{{ showIntro }}" hint-placeholder-val="{{ true }}">
+  <div onClick="{{ skipIntro }}" style="position:fixed; inset:0; z-index:200; display:flex; align-items:center; justify-content:center; background:radial-gradient(circle at 50% 45%, #241a10 0%, #140d06 70%); cursor:pointer; animation:introBackdrop 4s ease forwards;">
+    <div style="position:relative; width:min(520px,86vw); animation:introSheetFade 4s ease forwards;">
+      <!-- unrolling sheet -->
+      <div style="position:relative; height:52px; width:100%; background:#c9b48a url('assets/pergament.jpg') center / 100% auto no-repeat; box-shadow:0 30px 70px rgba(0,0,0,.6); overflow:hidden; animation:introUnroll 4s cubic-bezier(.6,.02,.2,1) forwards; display:flex; align-items:center; justify-content:center;">
+        <!-- wordmark on parchment -->
+        <div style="text-align:center; padding:0 30px; animation:introMark 4s ease forwards;">
+          <div style="font-family:'Petit Formal Script',cursive; font-size:clamp(26px,4vw,40px); color:#8f2d2d;">duh starog Beograda</div>
+          <div style="font-family:'Libre Caslon Display',serif; font-size:clamp(30px,5vw,52px); color:#2a2318; line-height:1.05; margin-top:8px;">Vođene ture<br>Beograda</div>
+          <div style="font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:4px; text-transform:uppercase; color:#8a6a2a; margin-top:18px;">otvaramo priču…</div>
+        </div>
+      </div>
+      <!-- top roll -->
+      <div style="position:absolute; top:-16px; left:-14px; right:-14px; height:34px; border-radius:18px; background:linear-gradient(180deg,#2a1c0e,#7a6038 30%,#d8c091 52%,#7a6038 74%,#2a1c0e); animation:introRollGlow 2s ease-in-out infinite;"></div>
+      <!-- bottom roll -->
+      <div style="position:absolute; bottom:-16px; left:-14px; right:-14px; height:34px; border-radius:18px; background:linear-gradient(180deg,#2a1c0e,#7a6038 30%,#d8c091 52%,#7a6038 74%,#2a1c0e); animation:introRollGlow 2s ease-in-out infinite;"></div>
+    </div>
+  </div>
+  </sc-if>
+
+  <!-- ================= HEADER ================= -->
+  <header style="position:sticky; top:0; z-index:50; background:rgba(237,226,202,.92); backdrop-filter:blur(10px); border-bottom:1px solid rgba(143,45,45,.22);">
+    <div style="width:100%; margin:0 auto; padding:14px clamp(16px,4vw,52px); display:flex; align-items:center; justify-content:space-between;">
+      <div onClick="{{ goHome }}" style="cursor:pointer; line-height:1;">
+        <div style="font-family:'DM Serif Display',serif; font-size:clamp(17px,4vw,20px); letter-spacing:.5px;">{{ L.brand }}</div>
+        <div style="font-family:'JetBrains Mono',monospace; font-size:10px; letter-spacing:6px; color:#8f2d2d; margin-top:3px;">{{ L.brandSub }}</div>
+      </div>
+      <sc-if value="{{ notMobile }}" hint-placeholder-val="{{ true }}">
+      <nav style="display:flex; align-items:center; gap:30px;">
+        <sc-for list="{{ nav }}" as="item" hint-placeholder-count="5">
+          <span onClick="{{ item.on }}" style="cursor:pointer; font-family:'JetBrains Mono',monospace; font-size:12px; letter-spacing:2px; text-transform:uppercase; color:{{ item.color }};" style-hover="color:#8f2d2d;">{{ item.label }}</span>
+        </sc-for>
+        <span style="font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:1px; border-left:1px solid rgba(143,45,45,.25); padding-left:22px; display:flex; gap:8px;">
+          <span onClick="{{ setSr }}" style="cursor:pointer; color:{{ srColor }};" style-hover="color:#8f2d2d;">SR</span>
+          <span style="color:#c3b48f;">·</span>
+          <span onClick="{{ setEn }}" style="cursor:pointer; color:{{ enColor }};" style-hover="color:#8f2d2d;">EN</span>
+        </span>
+        <span onClick="{{ goKontakt }}" style="cursor:pointer; background:#8f2d2d; color:#f4ecd9; padding:10px 20px; font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:2px; text-transform:uppercase;" style-hover="background:#a33636;">{{ L.book }}</span>
+      </nav>
+      </sc-if>
+      <sc-if value="{{ isMobile }}" hint-placeholder-val="{{ false }}">
+      <div onClick="{{ toggleMenu }}" role="button" aria-label="Meni" style="cursor:pointer; width:44px; height:44px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px;">
+        <span style="display:block; width:26px; height:2px; background:#8f2d2d;"></span>
+        <span style="display:block; width:26px; height:2px; background:#8f2d2d;"></span>
+        <span style="display:block; width:26px; height:2px; background:#8f2d2d;"></span>
+      </div>
+      </sc-if>
+    </div>
+    <sc-if value="{{ menuOpen }}" hint-placeholder-val="{{ false }}">
+    <div style="border-top:1px solid rgba(143,45,45,.2); background:rgba(237,226,202,.98); padding:8px clamp(16px,4vw,52px) 22px; display:flex; flex-direction:column; animation:fadeUp .25s ease both;">
+      <sc-for list="{{ nav }}" as="item" hint-placeholder-count="5">
+        <span onClick="{{ item.on }}" style="cursor:pointer; font-family:'JetBrains Mono',monospace; font-size:14px; letter-spacing:2px; text-transform:uppercase; color:{{ item.color }}; padding:15px 2px; border-bottom:1px solid rgba(143,45,45,.12);" style-hover="color:#8f2d2d;">{{ item.label }}</span>
+      </sc-for>
+      <div style="display:flex; align-items:center; justify-content:space-between; margin-top:18px;">
+        <span style="font-family:'JetBrains Mono',monospace; font-size:14px; letter-spacing:1px; display:flex; gap:12px;">
+          <span onClick="{{ setSr }}" style="cursor:pointer; color:{{ srColor }};">SR</span>
+          <span style="color:#c3b48f;">·</span>
+          <span onClick="{{ setEn }}" style="cursor:pointer; color:{{ enColor }};">EN</span>
+        </span>
+        <span onClick="{{ goKontakt }}" style="cursor:pointer; background:#8f2d2d; color:#f4ecd9; padding:13px 26px; font-family:'JetBrains Mono',monospace; font-size:12px; letter-spacing:2px; text-transform:uppercase;">{{ L.book }}</span>
+      </div>
+    </div>
+    </sc-if>
+  </header>
+
+  <main style="width:100%; margin:0 auto; background:transparent;">
+
+    <!-- ================= HOME ================= -->
+    <sc-if value="{{ isHome }}" hint-placeholder-val="{{ true }}">
+    <div>
+      <section style="position:relative; min-height:clamp(520px,78vh,720px); background:#0c0a06 url('assets/hero-stari-beograd.png') center 30% / cover no-repeat; display:flex; align-items:flex-end; overflow:hidden;">
+        <div style="position:absolute; inset:0; background:linear-gradient(180deg, rgba(20,15,8,.24) 0%, rgba(20,15,8,.3) 45%, rgba(20,15,8,.86) 86%, rgba(237,226,202,.0) 100%);"></div>
+        <div style="position:relative; padding:0 clamp(20px,5vw,52px) clamp(40px,7vw,76px); max-width:860px; animation:fadeUp .7s ease both;">
+          <div style="font-family:'Petit Formal Script',cursive; font-size:clamp(22px,5vw,34px); color:#e6b855; margin-bottom:6px;">{{ L.heroScript }}</div>
+          <h1 style="font-family:'Libre Caslon Display',serif; font-size:clamp(40px,9.5vw,84px); line-height:1.03; color:#f6eed6;">{{ L.heroTitle1 }}<br><span style="color:#e6b855;">{{ L.heroTitle2 }}</span></h1>
+          <p style="font-size:clamp(16px,2.4vw,20px); line-height:1.6; margin-top:24px; color:#e2d6bb; max-width:600px;">{{ L.heroSub }}</p>
+          <div style="display:flex; gap:14px; margin-top:36px; align-items:center; flex-wrap:wrap;">
+            <span onClick="{{ goProgrami }}" style="cursor:pointer; background:#e6b855; color:#1b150d; padding:16px 32px; font-family:'JetBrains Mono',monospace; font-size:12px; letter-spacing:2px; text-transform:uppercase; font-weight:500;" style-hover="background:#f2ca6e;">{{ L.heroBtn }}</span>
+            <span style="position:relative; display:inline-flex; align-items:center; min-height:54px;">
+              <sc-if value="{{ contactClosed }}" hint-placeholder-val="{{ true }}">
+              <span onClick="{{ toggleContact }}" style="display:inline-block; cursor:pointer; border:1px solid rgba(246,238,214,.4); color:#f6eed6; padding:16px 28px; font-family:'JetBrains Mono',monospace; font-size:12px; letter-spacing:2px; text-transform:uppercase;" style-hover="border-color:#e6b855;">063 77 41 181</span>
+              </sc-if>
+              <sc-if value="{{ contactMenu }}" hint-placeholder-val="{{ false }}">
+              <span style="display:inline-flex; gap:12px; animation:fadeUp .3s ease both;">
+                <a href="tel:+381637741181" title="Pozovi" style="width:54px; height:54px; display:inline-flex; align-items:center; justify-content:center; border:1px solid rgba(246,238,214,.4); color:#e6b855;" style-hover="border-color:#e6b855; background:rgba(230,184,85,.12);"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"></path></svg></a>
+                <a href="viber://chat?number=%2B381637741181" title="Viber" style="width:54px; height:54px; display:inline-flex; align-items:center; justify-content:center; border:1px solid rgba(246,238,214,.4); color:#8f7bff;" style-hover="border-color:#8f7bff; background:rgba(143,123,255,.14);"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M11.4 2C8 2 5.6 2.3 4.2 3.6 3.1 4.7 2.7 6.3 2.6 8.3c-.1 2 0 3.6.4 5.3.4 1.5 1.5 2.5 3 2.8v2.2c0 .5.5.7.9.4l2-1.8c3.1 0 5.4-.4 6.7-1.7 1.1-1.1 1.5-2.7 1.6-4.7.1-2 0-3.6-.4-5.3-.5-1.8-2-2.9-3.9-3.2C13.1 2 12.2 2 11.4 2zm.2 2.7c.3 0 .5.2.5.5s-.2.4-.5.4c-2.1.1-3.4 1.5-3.5 3.6 0 .3-.2.5-.5.5s-.4-.2-.4-.5c.1-2.5 1.8-4.4 4.4-4.5zm-2 2.4c1 0 1.7.7 1.8 1.7 0 .3-.1.5-.4.5s-.5-.2-.5-.4c0-.6-.4-.9-.9-.9-.3 0-.5-.2-.5-.5s.2-.4.5-.4zm-1.5 1.6c.3-.1.5.1.7.5.1.3.3.6.5.8.2.2.2.4 0 .6l-.3.3c-.1.1-.1.2 0 .3.3.5.7.9 1.2 1.2.1.1.2.1.3 0l.3-.3c.2-.2.4-.2.6-.1.3.2.6.3.9.5.3.1.4.4.3.7-.2.6-.8.9-1.4.8-1.9-.5-3.9-2.5-4.4-4.4-.1-.5.2-1 .7-1.2z"></path></svg></a>
+                <a href="https://wa.me/381637741181" target="_blank" title="WhatsApp" style="width:54px; height:54px; display:inline-flex; align-items:center; justify-content:center; border:1px solid rgba(246,238,214,.4); color:#4ade80;" style-hover="border-color:#4ade80; background:rgba(74,222,128,.14);"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38c1.45.79 3.08 1.21 4.79 1.21 5.46 0 9.91-4.45 9.91-9.91S17.5 2 12.04 2zm0 18.15c-1.48 0-2.93-.4-4.2-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.19 8.19 0 01-1.26-4.38c0-4.54 3.7-8.24 8.25-8.24 2.2 0 4.27.86 5.82 2.42a8.18 8.18 0 012.41 5.83c0 4.54-3.7 8.24-8.25 8.24zm4.52-6.16c-.25-.12-1.47-.72-1.69-.81-.23-.08-.39-.12-.56.13-.16.25-.64.81-.79.97-.14.17-.29.19-.54.06-.25-.12-1.05-.39-1.99-1.23-.74-.66-1.23-1.47-1.38-1.72-.14-.25-.02-.38.11-.51.11-.11.25-.29.37-.43.13-.14.17-.25.25-.41.08-.17.04-.31-.02-.43-.06-.12-.56-1.34-.76-1.84-.2-.48-.41-.42-.56-.43h-.48c-.17 0-.43.06-.66.31-.22.25-.86.85-.86 2.07 0 1.22.89 2.4 1.01 2.56.12.17 1.75 2.67 4.23 3.74.59.26 1.05.41 1.41.52.59.19 1.13.16 1.56.1.48-.07 1.47-.6 1.68-1.18.21-.58.21-1.07.14-1.18-.06-.11-.22-.17-.47-.29z"></path></svg></a>
+              </span>
+              </sc-if>
+            </span>
+          </div>
+        </div>
+      </section>
+
+      <section style="background:transparent; padding:clamp(56px,8vw,96px) clamp(20px,5vw,52px); display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:clamp(32px,5vw,64px); align-items:center;">
+        <div>
+          <div style="font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:3px; text-transform:uppercase; color:#8f2d2d;">{{ L.introKicker }}</div>
+          <div style="font-family:'Libre Caslon Display',serif; font-size:clamp(26px,6.5vw,40px); line-height:1.2; margin-top:18px;">{{ L.introHeading }}</div>
+        </div>
+        <div style="font-size:clamp(15px,4vw,18px); line-height:1.85; color:#3a3222;">
+          <p>{{ L.introP1 }}</p>
+          <p style="margin-top:18px;">{{ L.introP2 }}</p>
+          <p style="font-family:'Petit Formal Script',cursive; font-size:clamp(23px,6vw,30px); color:#8f2d2d; margin-top:20px;">{{ L.introSign }}</p>
+        </div>
+      </section>
+
+      <section style="padding:20px clamp(20px,5vw,52px) clamp(56px,8vw,96px);">
+        <div style="display:flex; align-items:flex-end; justify-content:space-between; gap:16px; margin-bottom:44px; border-bottom:1px solid rgba(143,45,45,.28); padding-bottom:18px;">
+          <h2 style="font-family:'Libre Caslon Display',serif; font-size:clamp(28px,7vw,44px);">{{ L.featuredH }}</h2>
+          <span onClick="{{ goTure }}" style="cursor:pointer; font-family:'JetBrains Mono',monospace; font-size:12px; letter-spacing:2px; text-transform:uppercase; color:#8f2d2d;" style-hover="color:#a33636;">{{ L.allTours }}</span>
+        </div>
+        <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:28px;">
+          <sc-for list="{{ featured }}" as="t" hint-placeholder-count="3">
+            <div onClick="{{ t.open }}" style="cursor:pointer; background:#f6efdd; border:1px solid #d8cbaa; display:flex; flex-direction:column;" style-hover="border-color:#8f2d2d;">
+              <div style="height:230px; overflow:hidden; background:#1b150d;"><sc-if value="{{ t.img }}" hint-placeholder-val="{{ false }}"><img src="{{ t.img }}" alt="{{ t.title }}" style="width:100%; height:100%; object-fit:cover; display:block;"></sc-if></div>
+              <div style="padding:26px; display:flex; flex-direction:column; flex:1;">
+                <div style="font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:2px; text-transform:uppercase; color:{{ t.accent }};">{{ t.tag }}</div>
+                <h3 style="font-family:'DM Serif Display',serif; font-size:clamp(21px,5vw,25px); margin-top:8px; line-height:1.15;">{{ t.title }}</h3>
+                <p style="font-size:15px; color:#6b6046; margin-top:10px; line-height:1.6;">{{ t.desc }}</p>
+                <div style="margin-top:auto; padding-top:16px; text-align:right; font-family:'JetBrains Mono',monospace; font-size:22px; color:{{ t.accent }};">⟶</div>
+              </div>
+            </div>
+          </sc-for>
+        </div>
+      </section>
+
+      <section style="background:#1b150d url('assets/crumple-dark.svg') center center / cover no-repeat fixed; padding:clamp(52px,8vw,88px) clamp(20px,5vw,52px);">
+        <div style="display:flex; align-items:baseline; justify-content:space-between; margin-bottom:8px;">
+          <div style="font-family:'JetBrains Mono',monospace; font-size:12px; letter-spacing:3px; text-transform:uppercase; color:#e6b855;">{{ L.scheduleLabel }}</div>
+          <span onClick="{{ goProgrami }}" style="cursor:pointer; font-family:'JetBrains Mono',monospace; font-size:12px; letter-spacing:2px; text-transform:uppercase; color:#e6b855;" style-hover="color:#f2ca6e;">{{ L.fullSchedule }}</span>
+        </div>
+        <div>
+          <sc-for list="{{ programTeaser }}" as="e" hint-placeholder-count="4">
+            <div style="display:grid; grid-template-columns:clamp(64px,18vw,140px) minmax(0,1fr) clamp(44px,12vw,80px); gap:clamp(10px,3vw,24px); padding:20px 18px; margin:0 -18px; border-top:1px solid rgba(230,184,85,.2); align-items:center; transition:background .25s ease;" style-hover="background:rgba(230,184,85,.08);">
+              <span style="font-family:'JetBrains Mono',monospace; font-size:13px; letter-spacing:1px; color:{{ e.accentDark }};">{{ e.date }}</span>
+              <span style="font-family:'DM Serif Display',serif; font-size:clamp(18px,4.5vw,23px); color:#f2e8ce;">{{ e.title }}</span>
+              <span style="font-family:'JetBrains Mono',monospace; font-size:13px; text-align:right; color:#b3a483;">{{ e.time }}</span>
+            </div>
+          </sc-for>
+        </div>
+      </section>
+
+      <section style="background:rgba(58,44,22,.07); padding:clamp(40px,6vw,60px) clamp(20px,5vw,52px); text-align:center;">
+        <div style="font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:3px; text-transform:uppercase; color:#8f2d2d;">{{ L.reviewsKicker }}</div>
+        <sc-if value="{{ notMobile }}" hint-placeholder-val="{{ true }}">
+        <div style="display:flex; align-items:center; justify-content:center; gap:18px; margin:40px auto 0; width:min(860px,96vw);">
+          <div onClick="{{ prevReview }}" role="button" aria-label="Prethodni utisak" style="flex:none; cursor:pointer; width:52px; height:52px; display:flex; align-items:center; justify-content:center; color:#8f2d2d; font-family:'JetBrains Mono',monospace; font-size:30px; transition:transform .2s,color .2s;" style-hover="color:#5c1a1a; transform:translateX(-3px);">←</div>
+          <div style="position:relative; flex:1 1 auto; max-width:720px;">
+            <img src="assets/utisak-papir.png" alt="" style="display:block; width:100%; filter:drop-shadow(0 22px 40px rgba(58,44,22,.4));">
+            <div key="{{ reviewKey }}" style="position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:0 15% 4%; animation:reviewFade .8s ease both;">
+              <div style="font-family:'Libre Caslon Display',serif; font-size:clamp(16px,4.2vw,23px); line-height:1.4; color:#3a2c16; text-wrap:pretty;">{{ review.quote }}</div>
+              <div style="font-family:'Petit Formal Script',cursive; font-size:clamp(19px,5vw,24px); color:#8f2d2d; margin-top:16px;">{{ review.by }}</div>
+            </div>
+          </div>
+          <div onClick="{{ nextReview }}" role="button" aria-label="Sledeći utisak" style="flex:none; cursor:pointer; width:52px; height:52px; display:flex; align-items:center; justify-content:center; color:#8f2d2d; font-family:'JetBrains Mono',monospace; font-size:30px; transition:transform .2s,color .2s;" style-hover="color:#5c1a1a; transform:translateX(3px);">→</div>
+        </div>
+        </sc-if>
+        <sc-if value="{{ isMobile }}" hint-placeholder-val="{{ false }}">
+        <div style="max-width:520px; margin:30px auto 0;">
+          <div style="position:relative; background:#f4ead0 url('assets/parchment-bg.jpg') center / cover; border:1px solid #d8cbaa; box-shadow:0 16px 34px rgba(58,44,22,.22); padding:36px 26px 30px;">
+            <div style="font-family:'Libre Caslon Display',serif; font-size:60px; line-height:.6; color:rgba(143,45,45,.35); height:26px;">„</div>
+            <div style="font-family:'Libre Caslon Display',serif; font-size:clamp(18px,5.2vw,22px); line-height:1.5; color:#3a2c16; text-wrap:pretty;">{{ review.quote }}</div>
+            <div style="font-family:'Petit Formal Script',cursive; font-size:clamp(20px,6vw,24px); color:#8f2d2d; margin-top:18px;">{{ review.by }}</div>
+          </div>
+          <div style="display:flex; align-items:center; justify-content:center; gap:40px; margin-top:20px;">
+            <div onClick="{{ prevReview }}" role="button" aria-label="Prethodni utisak" style="cursor:pointer; width:48px; height:48px; display:flex; align-items:center; justify-content:center; color:#8f2d2d; font-family:'JetBrains Mono',monospace; font-size:30px;" style-active="color:#5c1a1a;">←</div>
+            <div onClick="{{ nextReview }}" role="button" aria-label="Sledeći utisak" style="cursor:pointer; width:48px; height:48px; display:flex; align-items:center; justify-content:center; color:#8f2d2d; font-family:'JetBrains Mono',monospace; font-size:30px;" style-active="color:#5c1a1a;">→</div>
+          </div>
+        </div>
+        </sc-if>
+      </section>
+
+      <section style="background:rgba(58,44,22,.07); padding:clamp(40px,6vw,64px) clamp(20px,5vw,52px); text-align:center; border-top:1px solid rgba(143,45,45,.14);">
+        <div style="font-size: 44px; letter-spacing: 3px; text-transform: uppercase; color: #8f2d2d; font-family: Libre Caslon Display">{{ L.pressKicker }}</div>
+        <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(110px,1fr)); gap:20px; max-width:1000px; margin:34px auto 0;">
+          <sc-for list="{{ press }}" as="m" hint-placeholder-count="5">
+            <a href="{{ m.href }}" target="_blank" title="{{ m.name }}" style="display:flex; align-items:center; justify-content:center; height:92px; padding:16px; transition:opacity .2s; opacity:.85;" style-hover="opacity:1;">
+              <img src="{{ m.logo }}" alt="{{ m.name }}" style="max-width:100%; max-height:60px; object-fit:contain; display:block;">
+            </a>
+          </sc-for>
+        </div>
+      </section>
+
+      <section style="padding:clamp(64px,10vw,110px) clamp(20px,5vw,52px); text-align:center; background:#1b150d url('assets/crumple-dark.svg') center center / cover no-repeat fixed; position:relative; overflow:hidden;">
+        <div style="position:absolute; inset:0; background:radial-gradient(circle at 50% 40%, rgba(143,45,45,.28), transparent 62%);"></div>
+        <div style="position:relative;">
+          <h2 style="font-family:'Libre Caslon Display',serif; font-size:clamp(32px,7vw,52px); line-height:1.1; color:#f6eed6;">{{ L.ctaH1 }}<br>{{ L.ctaH2 }}</h2>
+          <div style="display:flex; gap:14px; margin-top:38px; justify-content:center; align-items:center; flex-wrap:wrap;">
+            <span onClick="{{ goKontakt }}" style="cursor:pointer; background:#e6b855; color:#1b150d; padding:16px 34px; font-family:'JetBrains Mono',monospace; font-size:12px; letter-spacing:2px; text-transform:uppercase; font-weight:500;" style-hover="background:#f2ca6e;">{{ L.bookTour }}</span>
+            <span onClick="{{ goProgrami }}" style="cursor:pointer; border:1px solid rgba(246,238,214,.4); color:#f6eed6; padding:16px 30px; font-family:'JetBrains Mono',monospace; font-size:12px; letter-spacing:2px; text-transform:uppercase;" style-hover="border-color:#e6b855;">{{ L.seeSchedule }}</span>
+          </div>
+        </div>
+      </section>
+    </div>
+    </sc-if>
+
+    <!-- ================= TURE ================= -->
+    <sc-if value="{{ isTure }}" hint-placeholder-val="{{ true }}">
+    <div>
+      <section style="padding:clamp(48px,7vw,80px) clamp(20px,5vw,52px) clamp(36px,5vw,56px); border-bottom:1px solid rgba(143,45,45,.22);">
+        <div style="font-family:'Petit Formal Script',cursive; font-size:clamp(22px,6vw,30px); color:#8f2d2d;">{{ L.tureScript }}</div>
+        <h1 style="font-family:'Libre Caslon Display',serif; font-size:clamp(34px,8vw,66px); line-height:1.05; margin-top:4px;">{{ L.tureH1 }}</h1>
+        <p style="font-size:clamp(15px,4vw,19px); line-height:1.7; color:#3a3222; max-width:680px; margin-top:20px;">{{ L.tureIntro }}</p>
+      </section>
+
+      <section style="padding:clamp(40px,6vw,64px) clamp(20px,5vw,52px);">
+        <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); column-gap:28px; row-gap:0;">
+          <sc-for list="{{ tours }}" as="t" hint-placeholder-count="12">
+            <div onClick="{{ t.open }}" style="cursor:pointer; background:#f6efdd; border:1px solid #d8cbaa; display:grid; grid-template-rows:subgrid; grid-row:span 6; row-gap:0; margin-bottom:28px;" style-hover="border-color:#8f2d2d;">
+              <div style="height:210px; overflow:hidden; background:repeating-linear-gradient(48deg,#e2d6ba,#e2d6ba 10px,#e8ddc4 10px,#e8ddc4 20px); position:relative; display:flex; align-items:flex-start; justify-content:space-between; padding:14px; font-family:'JetBrains Mono',monospace; font-size:10px; letter-spacing:1px; color:#94875f; text-transform:uppercase;">
+                <sc-if value="{{ t.hasImg }}" hint-placeholder-val="{{ false }}"><img src="{{ t.img }}" alt="{{ t.title }}" style="position:absolute; inset:0; width:100%; height:100%; object-fit:cover;"></sc-if>
+                <sc-if value="{{ t.noImg }}" hint-placeholder-val="{{ true }}"><span style="position:relative;">{{ L.phArchive }}</span><span style="position:relative; color:{{ t.accent }};">{{ t.num }}</span></sc-if>
+              </div>
+              <div style="padding:24px 26px 0; font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:2px; text-transform:uppercase; color:{{ t.accent }};">{{ t.tag }}</div>
+              <h3 style="padding:8px 26px 0; font-family:'DM Serif Display',serif; font-size:clamp(20px,5vw,24px); line-height:1.15; align-self:start;">{{ t.title }}</h3>
+              <div style="padding:16px 26px; align-self:start;"><div style="height:1px; background:#d8cbaa;"></div></div>
+              <div style="padding:0 26px; font-size:14px; line-height:2; color:#6b6046; align-self:start;">
+                <div><strong style="color:#2a2318;">{{ L.clWhen }}:</strong> {{ t.when }}</div>
+                <div><strong style="color:#2a2318;">{{ L.clPlace }}:</strong> {{ t.place }}</div>
+                <div><strong style="color:#2a2318;">{{ L.clDur }}:</strong> {{ t.dur }}</div>
+                <div><strong style="color:#2a2318;">{{ L.clRes }}:</strong> {{ t.res }}</div>
+              </div>
+              <div style="padding:18px 26px 24px; display:flex; align-items:center; justify-content:space-between;">
+                <span onClick="{{ goBook }}" style="cursor:pointer; background:#8f2d2d; color:#f4ecd9; padding:12px 22px; font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:2px; text-transform:uppercase;" style-hover="background:#a33636;">{{ L.cardBook }}</span>
+                <span style="font-family:'JetBrains Mono',monospace; font-size:22px; color:{{ t.accent }};">⟶</span>
+              </div>
+            </div>
+          </sc-for>
+        </div>
+      </section>
+
+      <section style="background:rgba(58,44,22,.07); padding:clamp(52px,8vw,88px) clamp(20px,5vw,52px);">
+        <div style="border-bottom:2px solid #2a2318; padding-bottom:16px; margin-bottom:40px;">
+          <div style="font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:3px; text-transform:uppercase; color:#8f2d2d;">{{ L.discoverKicker }}</div>
+          <h2 style="font-family:'Libre Caslon Display',serif; font-size:clamp(26px,6.5vw,40px); margin-top:10px;">{{ L.classicsH }}</h2>
+        </div>
+        <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); column-gap:28px; row-gap:0;">
+          <sc-for list="{{ classics }}" as="c" hint-placeholder-count="6">
+            <div onClick="{{ c.open }}" style="cursor:pointer; background:#f6efdd; border:1px solid #d8cbaa; display:grid; grid-template-rows:subgrid; grid-row:span 6; row-gap:0; margin-bottom:28px;" style-hover="border-color:#8f2d2d;">
+              <div style="height:210px; overflow:hidden; background:repeating-linear-gradient(48deg,#e2d6ba,#e2d6ba 10px,#e8ddc4 10px,#e8ddc4 20px); position:relative; display:flex; align-items:flex-start; padding:14px; font-family:'JetBrains Mono',monospace; font-size:10px; letter-spacing:1px; color:#94875f; text-transform:uppercase;"><sc-if value="{{ c.hasImg }}" hint-placeholder-val="{{ false }}"><img src="{{ c.img }}" alt="{{ c.title }}" style="position:absolute; inset:0; width:100%; height:100%; object-fit:cover;"></sc-if><sc-if value="{{ c.noImg }}" hint-placeholder-val="{{ true }}"><span style="position:relative;">{{ L.phPhoto }}</span></sc-if></div>
+              <div style="padding:24px 26px 0; font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:2px; text-transform:uppercase; color:{{ c.accent }};">{{ c.tag }}</div>
+              <h3 style="padding:8px 26px 0; font-family:'DM Serif Display',serif; font-size:clamp(20px,5vw,24px); line-height:1.15; align-self:start;">{{ c.title }}</h3>
+              <div style="padding:16px 26px; align-self:start;"><div style="height:1px; background:#d8cbaa;"></div></div>
+              <div style="padding:0 26px; font-size:14px; line-height:2; color:#6b6046; align-self:start;">
+                <div><strong style="color:#2a2318;">{{ L.clWhen }}:</strong> {{ c.when }}</div>
+                <div><strong style="color:#2a2318;">{{ L.clPlace }}:</strong> {{ c.place }}</div>
+                <div><strong style="color:#2a2318;">{{ L.clDur }}:</strong> {{ c.dur }}</div>
+                <div><strong style="color:#2a2318;">{{ L.clRes }}:</strong> {{ c.res }}</div>
+              </div>
+              <div style="padding:18px 26px 24px; display:flex; align-items:center; justify-content:space-between;">
+                <span onClick="{{ goBook }}" style="cursor:pointer; background:#8f2d2d; color:#f4ecd9; padding:12px 22px; font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:2px; text-transform:uppercase;" style-hover="background:#a33636;">{{ L.cardBook }}</span>
+                <span style="font-family:'JetBrains Mono',monospace; font-size:22px; color:{{ c.accent }};">⟶</span>
+              </div>
+            </div>
+          </sc-for>
+        </div>
+      </section>
+
+      <section style="padding:clamp(52px,8vw,88px) clamp(20px,5vw,52px); display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:clamp(28px,4vw,56px); align-items:center; background:#1b150d url('assets/crumple-dark.svg') center center / cover no-repeat fixed;">
+        <div>
+          <div style="font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:3px; text-transform:uppercase; color:#e6b855;">{{ L.privKicker }}</div>
+          <h2 style="font-family:'Libre Caslon Display',serif; font-size:clamp(30px,6vw,46px); line-height:1.1; margin-top:14px; color:#f6eed6;">{{ L.privH }}</h2>
+          <p style="font-size:clamp(15px,4vw,18px); line-height:1.75; color:#d3c6a8; margin-top:18px; max-width:520px;">{{ L.privP }}</p>
+          <span onClick="{{ goKontakt }}" style="display:inline-block; cursor:pointer; margin-top:26px; background:#8f2d2d; color:#f4ecd9; padding:15px 30px; font-family:'JetBrains Mono',monospace; font-size:12px; letter-spacing:2px; text-transform:uppercase;" style-hover="background:#a33636;">{{ L.privBtn }}</span>
+        </div>
+        <div style="height:320px; overflow:hidden; background:#241d12;"><img src="uploads/Screenshot 2026-07-22 110313.png" alt="{{ L.phGroup }}" style="width:100%; height:100%; object-fit:cover; display:block;"></div>
+      </section>
+    </div>
+    </sc-if>
+
+    <!-- ================= PROGRAMI ================= -->
+    <sc-if value="{{ isProgrami }}" hint-placeholder-val="{{ true }}">
+    <div>
+      <section style="padding:clamp(48px,7vw,80px) clamp(20px,5vw,52px) clamp(32px,4vw,48px); border-bottom:1px solid rgba(143,45,45,.22);">
+        <div style="font-family:'Petit Formal Script',cursive; font-size:clamp(22px,6vw,30px); color:#8f2d2d;">{{ L.progScript }}</div>
+        <h1 style="font-family:'Libre Caslon Display',serif; font-size:clamp(34px,8vw,66px); line-height:1.05; margin-top:4px;">{{ L.progH1 }}</h1>
+        <p style="font-size:clamp(15px,4vw,19px); line-height:1.7; color:#3a3222; max-width:700px; margin-top:20px;">{{ L.progIntro }}</p>
+      </section>
+
+      <section style="padding:32px clamp(20px,5vw,52px) clamp(44px,6vw,72px);">
+        <sc-for list="{{ program }}" as="e" hint-placeholder-count="10">
+          <div style="display:grid; grid-template-columns:clamp(70px,20vw,170px) minmax(0,1fr) clamp(48px,13vw,90px); gap:clamp(10px,3vw,28px); padding:22px 0; border-top:1px solid rgba(143,45,45,.16); align-items:center;" style-hover="background:rgba(143,45,45,.05);">
+            <div style="border-left:3px solid {{ e.accent }}; padding-left:16px;">
+              <div style="font-family:'DM Serif Display',serif; font-size:clamp(18px,4.5vw,22px);">{{ e.date }}</div>
+              <div style="font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:1px; color:#94875f; margin-top:2px;">{{ e.day }}</div>
+            </div>
+            <div>
+              <div style="font-family:'DM Serif Display',serif; font-size:clamp(18px,4.5vw,23px);">{{ e.title }}</div>
+              <div style="font-size:15px; color:#6b6046; margin-top:4px; line-height:1.5;">{{ e.sub }}</div>
+            </div>
+            <div style="text-align:right; font-family:'JetBrains Mono',monospace; font-size:14px; color:#8f2d2d;">{{ e.time }}</div>
+          </div>
+        </sc-for>
+
+        <div style="margin-top:48px; background:#1b150d url('assets/crumple-dark.svg') center center / cover no-repeat fixed; padding:34px 36px; display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:32px;">
+          <div>
+            <div style="font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:2px; text-transform:uppercase; color:#e6b855;">{{ L.regLabel }}</div>
+            <p style="font-size:16px; line-height:1.6; margin-top:10px; color:#d3c6a8;">{{ L.regText1 }} <strong style="color:#f6eed6;">{{ L.regText2 }}</strong> {{ L.regText3 }}</p>
+          </div>
+          <div>
+            <div style="font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:2px; text-transform:uppercase; color:#e6b855;">{{ L.meetLabel }}</div>
+            <p style="font-size:16px; line-height:1.6; margin-top:10px; color:#d3c6a8;">{{ L.meetText }}</p>
+          </div>
+          <div>
+            <div style="font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:2px; text-transform:uppercase; color:#e6b855;">{{ L.infoLabel }}</div>
+            <p style="font-family:'DM Serif Display',serif; font-size:clamp(20px,5vw,24px); margin-top:10px;"><a href="tel:+381637741181" style="color:#f6eed6;" style-hover="color:#e6b855;">063 77 41 181</a></p>
+            <p style="font-size:16px; margin-top:6px;"><a href="mailto:info@belgradeguidedtours.com" style="color:#d3c6a8;" style-hover="color:#e6b855;">info@belgradeguidedtours.com</a></p>
+          </div>
+        </div>
+      </section>
+    </div>
+    </sc-if>
+
+    <!-- ================= O NAMA ================= -->
+    <sc-if value="{{ isONama }}" hint-placeholder-val="{{ true }}">
+    <div>
+      <section style="display:grid; grid-template-columns:repeat(auto-fit,minmax(320px,1fr)); gap:0; align-items:stretch;">
+        <div style="min-height:560px; background:#241d12 url('assets/sanja-djakovic.jpg') center 20% / cover no-repeat;"></div>
+        <div style="padding:clamp(48px,8vw,80px) clamp(20px,5vw,52px); display:flex; flex-direction:column; justify-content:center;">
+          <div style="font-family:'Petit Formal Script',cursive; font-size:clamp(24px,6vw,32px); color:#8f2d2d;">{{ L.aboutScript }}</div>
+          <h1 style="font-family:'Libre Caslon Display',serif; font-size:clamp(32px,7.5vw,56px); line-height:1.05; margin-top:4px;">Sanja Đaković</h1>
+          <p style="font-size:clamp(15px,4vw,18px); line-height:1.85; color:#3a3222; margin-top:22px;">{{ L.aboutP1 }}</p>
+          <p style="font-size:clamp(15px,4vw,18px); line-height:1.85; color:#3a3222; margin-top:16px;">{{ L.aboutP2 }}</p>
+          <p style="font-size:clamp(15px,4vw,18px); line-height:1.85; color:#3a3222; margin-top:16px;">{{ L.aboutP3 }}</p>
+          <div style="margin-top:28px; display:flex; gap:12px; flex-wrap:wrap;">
+            <a href="https://www.instagram.com/ljubavnasetnja_/" target="_blank" style="background:#8f2d2d; color:#f4ecd9; padding:14px 26px; font-family:'JetBrains Mono',monospace; font-size:12px; letter-spacing:2px; text-transform:uppercase;">Instagram @ljubavnasetnja_</a>
+            <a href="https://www.facebook.com/ljubavnasetnja/?locale=sr_RS" target="_blank" style="background:#8f2d2d; color:#f4ecd9; padding:14px 26px; font-family:'JetBrains Mono',monospace; font-size:12px; letter-spacing:2px; text-transform:uppercase;">Facebook</a>
+          </div>
+        </div>
+      </section>
+
+      <section style="background:rgba(58,44,22,.07); padding:clamp(52px,8vw,88px) clamp(20px,5vw,52px); display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:40px;">
+        <div>
+          <div style="font-family:'Libre Caslon Display',serif; font-size:clamp(34px,9vw,48px); color:#8f2d2d;">9+</div>
+          <div style="font-size:16px; color:#3a3222; margin-top:8px; line-height:1.5;">{{ L.stat1 }}</div>
+        </div>
+        <div>
+          <div style="font-family:'Libre Caslon Display',serif; font-size:clamp(34px,9vw,48px); color:#8f2d2d;">≈ 2h</div>
+          <div style="font-size:16px; color:#3a3222; margin-top:8px; line-height:1.5;">{{ L.stat2 }}</div>
+        </div>
+        <div>
+          <div style="font-family:'Libre Caslon Display',serif; font-size:clamp(34px,9vw,48px); color:#8f2d2d;">SR · EN</div>
+          <div style="font-size:16px; color:#3a3222; margin-top:8px; line-height:1.5;">{{ L.stat3 }}</div>
+        </div>
+      </section>
+
+      <section style="padding:clamp(56px,8vw,96px) clamp(20px,5vw,52px); text-align:center;">
+        <div style="font-family:'Libre Caslon Display',serif; font-size:clamp(24px,6vw,40px); line-height:1.3; max-width:860px; margin:0 auto;">{{ L.aboutQuote }}</div>
+        <span onClick="{{ goProgrami }}" style="display:inline-block; cursor:pointer; margin-top:36px; background:#8f2d2d; color:#f4ecd9; padding:16px 32px; font-family:'JetBrains Mono',monospace; font-size:12px; letter-spacing:2px; text-transform:uppercase;" style-hover="background:#a33636;">{{ L.seeSchedule }}</span>
+      </section>
+    </div>
+    </sc-if>
+
+    <!-- ================= KONTAKT ================= -->
+    <sc-if value="{{ isKontakt }}" hint-placeholder-val="{{ true }}">
+    <div>
+      <section style="padding:clamp(48px,7vw,80px) clamp(20px,5vw,52px) clamp(32px,4vw,48px); border-bottom:1px solid rgba(143,45,45,.22);">
+        <div style="font-family:'Petit Formal Script',cursive; font-size:clamp(22px,6vw,30px); color:#8f2d2d;">{{ L.contactScript }}</div>
+        <h1 style="font-family:'Libre Caslon Display',serif; font-size:clamp(34px,8vw,66px); line-height:1.05; margin-top:4px;">{{ L.contactH1 }}</h1>
+      </section>
+
+      <section style="padding:clamp(40px,6vw,64px) clamp(20px,5vw,52px); display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:clamp(32px,5vw,64px); align-items:start;">
+        <div>
+          <div style="font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:3px; text-transform:uppercase; color:#8f2d2d; margin-bottom:24px;">{{ L.formTitle }}</div>
+          <div style="display:flex; flex-direction:column; gap:18px;">
+            <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:18px;">
+              <input placeholder="{{ L.fName }}" style="background:#f6efdd; border:1px solid #d0c3a2; color:#2a2318; padding:15px 16px; font-family:'Spectral',serif; font-size:16px;">
+              <input placeholder="{{ L.fPhone }}" style="background:#f6efdd; border:1px solid #d0c3a2; color:#2a2318; padding:15px 16px; font-family:'Spectral',serif; font-size:16px;">
+            </div>
+            <input placeholder="{{ L.fEmail }}" style="background:#f6efdd; border:1px solid #d0c3a2; color:#2a2318; padding:15px 16px; font-family:'Spectral',serif; font-size:16px;">
+            <input placeholder="{{ L.fTour }}" style="background:#f6efdd; border:1px solid #d0c3a2; color:#2a2318; padding:15px 16px; font-family:'Spectral',serif; font-size:16px;">
+            <textarea placeholder="{{ L.fMsg }}" rows="5" style="background:#f6efdd; border:1px solid #d0c3a2; color:#2a2318; padding:15px 16px; font-family:'Spectral',serif; font-size:16px; resize:vertical;"></textarea>
+            <span style="cursor:pointer; align-self:flex-start; background:#8f2d2d; color:#f4ecd9; padding:15px 34px; font-family:'JetBrains Mono',monospace; font-size:12px; letter-spacing:2px; text-transform:uppercase;" style-hover="background:#a33636;">{{ L.fSend }}</span>
+          </div>
+        </div>
+        <div style="background:#1b150d url('assets/crumple-dark.svg') center center / cover no-repeat fixed; padding:40px;">
+          <div style="font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:2px; text-transform:uppercase; color:#e6b855;">{{ L.directLabel }}</div>
+          <div style="font-family:'DM Serif Display',serif; font-size:clamp(26px,7vw,34px); margin-top:12px;"><a href="tel:+381637741181" style="color:#f6eed6;" style-hover="color:#e6b855;">063 77 41 181</a></div>
+          <div style="font-size:15px; color:#b3a483; margin-top:6px;"><a href="tel:+381637741181" style="color:#b3a483;">Telefon</a> · <a href="viber://chat?number=%2B381637741181" style="color:#b3a483;">Viber</a> · <a href="https://wa.me/381637741181" target="_blank" style="color:#b3a483;">WhatsApp</a></div>
+          <div style="font-family:'DM Serif Display',serif; font-size:20px; margin-top:14px;"><a href="mailto:info@belgradeguidedtours.com" style="color:#f6eed6;" style-hover="color:#e6b855;">info@belgradeguidedtours.com</a></div>
+          <div style="height:1px; background:rgba(230,184,85,.25); margin:28px 0;"></div>
+          <div style="font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:2px; text-transform:uppercase; color:#e6b855;">{{ L.meetLabel }}</div>
+          <p style="font-size:16px; color:#d3c6a8; margin-top:10px; line-height:1.6;">{{ L.contactMeet }}</p>
+          <div style="height:1px; background:rgba(230,184,85,.25); margin:28px 0;"></div>
+          <div style="font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:2px; text-transform:uppercase; color:#e6b855;">{{ L.followLabel }}</div>
+          <p style="margin-top:10px;"><a href="https://www.instagram.com/ljubavnasetnja_/" target="_blank" style="color:#e6b855; font-size:16px;">Instagram · @ljubavnasetnja_</a></p>
+          <p style="margin-top:8px;"><a href="https://www.facebook.com/ljubavnasetnja/?locale=sr_RS" target="_blank" style="color:#e6b855; font-size:16px;">Facebook · Ljubavna šetnja</a></p>
+          <p style="margin-top:8px;"><a href="https://www.youtube.com/@ljubavnasetnjabeogradom864" target="_blank" style="color:#e6b855; font-size:16px;">YouTube · Ljubavna šetnja Beogradom</a></p>
+        </div>
+      </section>
+    </div>
+    </sc-if>
+
+  </main>
+
+  <!-- ================= DETALJ TURE ================= -->
+  <sc-if value="{{ tourDetail }}" hint-placeholder-val="{{ false }}">
+  <div style="position:fixed; inset:0; z-index:130; background:#ebe0c6 url('assets/crumple.svg') center center / cover no-repeat fixed; overflow-y:auto;">
+    <div style="position:sticky; top:0; z-index:5; display:flex; align-items:center; justify-content:space-between; padding:14px clamp(16px,4vw,52px); background:rgba(237,226,202,.94); backdrop-filter:blur(10px); border-bottom:1px solid rgba(143,45,45,.22);">
+      <div onClick="{{ closeTour }}" style="cursor:pointer; font-family:'JetBrains Mono',monospace; font-size:12px; letter-spacing:2px; text-transform:uppercase; color:#8f2d2d;" style-hover="color:#a33636;">← {{ L.detBack }}</div>
+      <div onClick="{{ closeTour }}" style="cursor:pointer; width:40px; height:40px; display:flex; align-items:center; justify-content:center; border:1px solid rgba(143,45,45,.3); color:#8f2d2d; font-size:22px; line-height:1;" style-hover="background:rgba(143,45,45,.08);">×</div>
+    </div>
+    <div style="max-width:900px; margin:0 auto; padding:0 clamp(20px,5vw,52px) 90px;">
+      <sc-if value="{{ tourDetail.hasImg }}" hint-placeholder-val="{{ false }}"><div style="margin-top:40px; overflow:hidden; background:#1b150d; box-shadow:0 30px 70px rgba(0,0,0,.22); max-width:440px;"><img src="{{ tourDetail.img }}" alt="{{ tourDetail.title }}" style="width:100%; display:block;"></div></sc-if>
+      <div style="font-family:'JetBrains Mono',monospace; font-size:12px; letter-spacing:2px; text-transform:uppercase; color:{{ tourDetail.accent }}; margin-top:34px;">{{ tourDetail.tag }}</div>
+      <h1 style="font-family:'Libre Caslon Display',serif; font-size:clamp(30px,7vw,52px); line-height:1.08; margin-top:10px;">{{ tourDetail.title }}</h1>
+
+      <div style="font-family:'JetBrains Mono',monospace; font-size:12px; letter-spacing:3px; text-transform:uppercase; color:#8f2d2d; margin-top:44px; border-bottom:1px solid rgba(143,45,45,.28); padding-bottom:12px;">{{ L.detAbout }}</div>
+      <sc-if value="{{ tourDetail.hasText }}" hint-placeholder-val="{{ true }}">
+      <div style="margin-top:24px;">
+        <sc-for list="{{ tourDetail.paras }}" as="p" hint-placeholder-count="4">
+          <p style="font-size:clamp(15px,4vw,18px); line-height:1.85; color:#4c4430; margin-bottom:18px;">{{ p }}</p>
+        </sc-for>
+      </div>
+      </sc-if>
+      <sc-if value="{{ tourDetail.noText }}" hint-placeholder-val="{{ false }}">
+      <p style="font-size:clamp(15px,4vw,18px); line-height:1.8; color:#6b6046; margin-top:22px; font-style:italic;">{{ L.detSoon }}</p>
+      </sc-if>
+
+      <div style="margin-top:48px; background:#1b150d url('assets/crumple-dark.svg') center center / cover no-repeat fixed; padding:36px 40px; display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:32px;">
+        <div>
+          <div style="font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:2px; text-transform:uppercase; color:#e6b855;">{{ L.detMeet }}</div>
+          <p style="font-family:'DM Serif Display',serif; font-size:20px; margin-top:10px; color:#f6eed6; line-height:1.35;">{{ tourDetail.meet }}</p>
+        </div>
+        <div>
+          <div style="font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:2px; text-transform:uppercase; color:#e6b855;">{{ L.detContact }}</div>
+          <p style="margin-top:10px;"><a href="tel:+381637741181" style="font-family:'DM Serif Display',serif; font-size:20px; color:#f6eed6;" style-hover="color:#e6b855;">{{ tourDetail.phone }}</a></p>
+          <p style="margin-top:6px;"><a href="mailto:info@belgradeguidedtours.com" style="font-size:16px; color:#d3c6a8;" style-hover="color:#e6b855;">{{ tourDetail.email }}</a></p>
+        </div>
+      </div>
+
+      <div style="font-family:'JetBrains Mono',monospace; font-size:12px; letter-spacing:3px; text-transform:uppercase; color:#8f2d2d; margin-top:56px; border-bottom:1px solid rgba(143,45,45,.28); padding-bottom:12px;">{{ L.detFaq }}</div>
+      <div style="margin-top:6px;">
+        <sc-for list="{{ tourDetail.faq }}" as="f" hint-placeholder-count="6">
+          <div style="padding:22px 0; border-top:1px solid rgba(143,45,45,.16);">
+            <div style="font-family:'DM Serif Display',serif; font-size:20px; line-height:1.25;">{{ f.q }}</div>
+            <p style="font-size:16px; color:#3a3222; margin-top:6px; line-height:1.6;">{{ f.a }}</p>
+          </div>
+        </sc-for>
+      </div>
+
+      <div style="margin-top:44px;">
+        <span onClick="{{ bookFromDetail }}" style="cursor:pointer; display:inline-block; background:#8f2d2d; color:#f4ecd9; padding:18px 40px; font-family:'JetBrains Mono',monospace; font-size:13px; letter-spacing:2px; text-transform:uppercase;" style-hover="background:#a33636;">{{ L.detBook }}</span>
+      </div>
+    </div>
+  </div>
+  </sc-if>
+
+  <!-- ================= FOOTER ================= -->
+  <footer style="background:#160f08; border-top:1px solid rgba(230,184,85,.2);">
+    <div style="width:100%; margin:0 auto; padding:clamp(40px,6vw,56px) clamp(20px,5vw,52px); display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:40px;">
+      <div>
+        <div style="font-family:'DM Serif Display',serif; font-size:clamp(19px,5vw,22px); color:#f6eed6;">{{ L.footBrand }}</div>
+        <div style="font-family:'Petit Formal Script',cursive; font-size:clamp(20px,5vw,24px); color:#e6b855; margin-top:6px;">{{ L.heroScript }}</div>
+      </div>
+      <div>
+        <div style="font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:2px; text-transform:uppercase; color:#e6b855; margin-bottom:14px;">{{ L.footNav }}</div>
+        <sc-for list="{{ nav }}" as="item" hint-placeholder-count="5">
+          <div onClick="{{ item.on }}" style="cursor:pointer; font-size:15px; color:#d3c6a8; padding:5px 0;" style-hover="color:#f2ca6e;">{{ item.label }}</div>
+        </sc-for>
+      </div>
+      <div>
+        <div style="font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:2px; text-transform:uppercase; color:#e6b855; margin-bottom:14px;">{{ L.footContact }}</div>
+        <div style="font-size:15px; color:#d3c6a8; line-height:2;"><a href="tel:+381637741181" style="color:#d3c6a8;" style-hover="color:#e6b855;">063 77 41 181</a><br><a href="mailto:info@belgradeguidedtours.com" style="color:#e6b855;">info@belgradeguidedtours.com</a><br><a href="https://www.instagram.com/ljubavnasetnja_/" target="_blank" style="color:#e6b855;">@ljubavnasetnja_</a><br><a href="https://www.facebook.com/ljubavnasetnja/?locale=sr_RS" target="_blank" style="color:#e6b855;">Facebook</a><br><a href="https://www.youtube.com/@ljubavnasetnjabeogradom864" target="_blank" style="color:#e6b855;">YouTube</a><br>{{ L.footCity }}</div>
+      </div>
+    </div>
+    <div style="width:100%; margin:0 auto; padding:20px clamp(20px,5vw,52px); border-top:1px solid rgba(230,184,85,.12); font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:1px; color:#7c6f52;">© 2026 Vođene ture Beograda</div>
+  </footer>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  state = { page: 'home', lang: 'sr', intro: true, contactMenu: false, selectedTour: null, reviewIdx: 0, isMobile: (typeof window !== 'undefined' ? window.innerWidth < 860 : false), menuOpen: false };
+  toggleMenu = () => this.setState(s => ({ menuOpen: !s.menuOpen }));
+  openTour = (k) => { this.setState({ selectedTour: k }); if (typeof window !== 'undefined') window.scrollTo({ top: 0 }); };
+  closeTour = () => this.setState({ selectedTour: null });
+  _restartReviewTimer = () => {
+    if (this._reviewTimer) clearInterval(this._reviewTimer);
+    this._reviewTimer = setInterval(() => {
+      this.setState(s => ({ reviewIdx: (s.reviewIdx + 1) % this._reviewCount }));
+    }, 5000);
+  };
+  prevReview = () => { this.setState(s => ({ reviewIdx: (s.reviewIdx - 1 + this._reviewCount) % this._reviewCount })); this._restartReviewTimer(); };
+  nextReview = () => { this.setState(s => ({ reviewIdx: (s.reviewIdx + 1) % this._reviewCount })); this._restartReviewTimer(); };
+  bookFromDetail = () => { this.setState({ selectedTour: null }); this.go('kontakt'); };
+  toggleContact = () => this.setState(s => {
+    const open = !s.contactMenu;
+    if (this._contactTimer) clearTimeout(this._contactTimer);
+    if (open) this._contactTimer = setTimeout(() => this.setState({ contactMenu: false }), 5000);
+    return { contactMenu: open };
+  });
+  closeContact = () => { if (this._contactTimer) clearTimeout(this._contactTimer); this.setState({ contactMenu: false }); };
+  componentDidMount() {
+    this._onResize = () => { const mob = window.innerWidth < 860; if (mob !== this.state.isMobile) this.setState({ isMobile: mob, menuOpen: mob ? this.state.menuOpen : false }); };
+    window.addEventListener('resize', this._onResize);
+    let seen = false;
+    try { seen = sessionStorage.getItem('vtb_intro') === '1'; } catch (e) {}
+    if (seen) { this.setState({ intro: false }); return; }
+    this._introTimer = setTimeout(() => {
+      try { sessionStorage.setItem('vtb_intro', '1'); } catch (e) {}
+      this.setState({ intro: false });
+    }, 4000);
+    this._restartReviewTimer();
+  }
+  componentWillUnmount() { if (this._introTimer) clearTimeout(this._introTimer); if (this._reviewTimer) clearInterval(this._reviewTimer); if (this._onResize) window.removeEventListener('resize', this._onResize); }
+  skipIntro = () => {
+    if (this._introTimer) clearTimeout(this._introTimer);
+    try { sessionStorage.setItem('vtb_intro', '1'); } catch (e) {}
+    this.setState({ intro: false });
+  };
+  go = (key) => { this.setState({ page: key, menuOpen: false }); if (typeof window !== 'undefined') window.scrollTo({ top: 0, behavior: 'smooth' }); };
+  setLang = (l) => this.setState({ lang: l });
+
+  renderVals() {
+    const p = this.state.page;
+    const lang = this.state.lang;
+    const OX = '#8f2d2d', GOLD = '#9a6a15';
+    const OX_D = '#d98f8f', GOLD_D = '#e6b855';
+
+    const T = {
+      brand: { sr: 'Vođene ture', en: 'Guided Tours' },
+      brandSub: { sr: 'BEOGRADA', en: 'OF BELGRADE' },
+      book: { sr: 'Rezerviši', en: 'Book' },
+      optCall: { sr: 'Pozovi', en: 'Call' },
+      detBack: { sr: 'Nazad', en: 'Back' },
+      detAbout: { sr: 'O šetnji', en: 'About the walk' },
+      detMeet: { sr: 'Mesto susreta', en: 'Meeting point' },
+      detContact: { sr: 'Kontakt', en: 'Contact' },
+      detFaq: { sr: 'Najčešća pitanja', en: 'FAQ' },
+      detBook: { sr: 'Rezerviši ovu šetnju', en: 'Book this walk' },
+      detSoon: { sr: 'Detaljan opis ove šetnje uskoro.', en: 'Detailed description coming soon.' },
+      nav: {
+        home: { sr: 'Početna', en: 'Home' }, ture: { sr: 'Ture', en: 'Tours' },
+        programi: { sr: 'Programi', en: 'Schedule' }, onama: { sr: 'O nama', en: 'About' },
+        kontakt: { sr: 'Kontakt', en: 'Contact' },
+      },
+      heroScript: { sr: 'duh starog Beograda', en: 'the spirit of old Belgrade' },
+      heroTitle1: { sr: 'Grad čuva tajne.', en: 'The city keeps secrets.' },
+      heroTitle2: { sr: 'Mi ih otkrivamo.', en: 'We reveal them.' },
+      heroSub: { sr: 'Pešačke ture kroz ljubavne priče, živote zaboravljenih heroja i mračne misterije prošlosti — vodi vas Sanja Đaković.', en: 'Walking tours through love stories, the lives of forgotten heroes and the dark mysteries of the past — led by Sanja Đaković.' },
+      heroBtn: { sr: 'Program šetnji', en: 'Walk schedule' },
+      introKicker: { sr: 'O šetnjama', en: 'About the walks' },
+      introHeading: { sr: 'Iza svake fasade pored koje prolazite — krije se priča.', en: 'Behind every façade you pass — a story is hidden.' },
+      introP1: { sr: 'Sanja Đaković razotkriva duh starog Beograda kroz najuzbudljivije priče njegovih stanovnika — od romantičnih tajni čuvanih iza zidova kuća, preko noćnog života predratnog grada, do nerazrešenih ubistava iz crne hronike.', en: 'Sanja Đaković uncovers the spirit of old Belgrade through the most thrilling stories of its residents — from romantic secrets kept behind the walls of houses, to the nightlife of the pre-war city, to unsolved murders from the crime chronicles.' },
+      introP2: { sr: 'Više od šetnje. Avantura kroz vreme, na kojoj grad koji poznajete postaje sasvim nov.', en: 'More than a walk. An adventure through time, where the city you know becomes entirely new.' },
+      introSign: { sr: '— Dobrodošli u stari Beograd', en: '— Welcome to old Belgrade' },
+      featuredH: { sr: 'Izdvojene ture', en: 'Featured tours' },
+      allTours: { sr: 'Sve ture →', en: 'All tours →' },
+      pressKicker: { sr: 'Drugi o nama', en: 'As featured in' },
+      cardOpen: { sr: 'Otvori šetnju', en: 'Open the walk' },
+      scheduleLabel: { sr: 'Program · Jul 2026', en: 'Schedule · July 2026' },
+      fullSchedule: { sr: 'Ceo raspored →', en: 'Full schedule →' },
+      reviewsKicker: { sr: 'Utisci i preporuke', en: 'Reviews & recommendations' },
+      reviewQuote: { sr: '„Prošetali smo pored kuća pored kojih smo hiljadu puta prošli — a nikad nismo znali šta se iza njih dogodilo. Neverovatno.“', en: '“We walked past houses we\u2019ve passed a thousand times — never knowing what happened behind them. Unbelievable.”' },
+      reviewBy: { sr: '— utisak sa Ljubavne šetnje', en: '— a note from the Love Walk' },
+      ctaH1: { sr: 'Neka sledeća šetnja', en: 'Let your next walk' },
+      ctaH2: { sr: 'postane avantura.', en: 'become an adventure.' },
+      bookTour: { sr: 'Rezerviši turu', en: 'Book a tour' },
+      seeSchedule: { sr: 'Pogledaj program', en: 'See the schedule' },
+      tureScript: { sr: 'odaberite svoju priču', en: 'choose your story' },
+      tureH1: { sr: 'Tematske ture', en: 'Themed tours' },
+      tureIntro: { sr: 'Svaka tura je zaokružena priča starog Beograda. Trajanje oko 2h · Mesto sastanka na dogovorenoj lokaciji · Broj mesta ograničen.', en: 'Each tour is a complete story of old Belgrade. Duration about 2h · Meeting point at an agreed location · Limited spots.' },
+      discoverKicker: { sr: 'Upoznaj Beograd', en: 'Discover Belgrade' },
+      classicsH: { sr: 'Klasične ture grada', en: 'Classic city tours' },
+      clWhen: { sr: 'Kada', en: 'When' },
+      clPlace: { sr: 'Mesto susreta', en: 'Meeting point' },
+      clDur: { sr: 'Trajanje', en: 'Duration' },
+      clRes: { sr: 'Rezervacija', en: 'Booking' },
+      cardBook: { sr: 'Rezerviši', en: 'Book' },
+      privKicker: { sr: 'Za grupe i firme', en: 'For groups & companies' },
+      privH: { sr: 'Privatne ture', en: 'Private tours' },
+      privP: { sr: 'Šetnja skrojena za vaše društvo, porodicu ili tim — izaberite temu, termin i tempo. Idealno za team building i posebne prilike.', en: 'A walk tailored to your friends, family or team — choose the theme, time and pace. Ideal for team building and special occasions.' },
+      privBtn: { sr: 'Upit za privatnu turu', en: 'Request a private tour' },
+      progScript: { sr: 'raspored šetnji', en: 'walk schedule' },
+      progH1: { sr: 'Program · Jul 2026', en: 'Schedule · July 2026' },
+      progIntro: { sr: 'Otkrijte romantične priče, tajne ulice i duh starog Beograda uz nezaboravne tematske šetnje.', en: 'Discover romantic stories, secret streets and the spirit of old Belgrade on unforgettable themed walks.' },
+      regLabel: { sr: 'Prijave', en: 'Registration' },
+      regText1: { sr: 'Prijave i otkazivanje najkasnije', en: 'Register or cancel at the latest' },
+      regText2: { sr: '4 sata', en: '4 hours' },
+      regText3: { sr: 'pre šetnje.', en: 'before the walk.' },
+      meetLabel: { sr: 'Mesto sastanka', en: 'Meeting point' },
+      meetText: { sr: 'Na dogovorenoj lokaciji — sve informacije dobijate pri prijavi.', en: 'At an agreed location — all details are shared upon registration.' },
+      infoLabel: { sr: 'Prijave i info', en: 'Bookings & info' },
+      aboutScript: { sr: 'vodič kroz stari Beograd', en: 'your guide through old Belgrade' },
+      aboutP1: { sr: "Neki ljudi samo žive u gradu, neki ljudi žive za grad i imaju “neku tajnu vezu” sa svojim gradom. Ja zaista volim ovaj grad i godinama sa njim stvaram posebnu vezu. Želja mi je da gostima, ali i stanovnicima Beograda pomognem da ovaj grad gledaju mojim očima. Ne sumnjam da ćete nakon ovih tura Beograd gledati potpuno drugim očima!", en: "Some people just live in a city, some live for the city and have “a secret bond” with it. I truly love this city and have spent years building a special connection with it. My wish is to help both visitors and residents of Belgrade see this city through my eyes. I have no doubt that after these tours you will see Belgrade in a completely different light!" },
+      aboutP2: { sr: "Zovem se Sanja i beznadežno sam zaljubljena u lepotu života, istoriju Beograda i putovanja. I dalje verujem i tražim dobrotu u ljudima. Volim umetnost i magiju stvaranja. Prijatelji kažu da ne mogu da me zamisle bez osmeha.", en: "My name is Sanja and I am hopelessly in love with the beauty of life, the history of Belgrade and travel. I still believe in and look for goodness in people. I love art and the magic of creating. Friends say they cannot imagine me without a smile." },
+      aboutP3: { sr: "Volite Beograd, njegovu istoriju i priče? Želite da saznate više o ljudima koji su gradili ovaj grad i učinili ga posebnim? Pridružite mi se u opštim i tematskim šetnjama Beogradom i otkrivajte deo po deo fantastične i jedinstvene istorije Beograda!", en: "Do you love Belgrade, its history and its stories? Do you want to learn more about the people who built this city and made it special? Join me on general and themed walks through Belgrade and discover, piece by piece, its fantastic and unique history!" },
+      stat1: { sr: 'tematskih šetnji kroz istoriju grada', en: 'themed walks through the city\u2019s history' },
+      stat2: { sr: 'trajanje svake šetnje, u malim grupama', en: 'duration of each walk, in small groups' },
+      stat3: { sr: 'šetnje na srpskom i engleskom jeziku', en: 'walks in Serbian and English' },
+      aboutQuote: { sr: 'Od prve zabeležene ljubavne priče prestonice, do nerazrešenog ubistva najbogatije Beograđanke — svaka šetnja je razlog više da grad zavolite iznova.', en: 'From the capital\u2019s first recorded love story to the unsolved murder of its wealthiest woman — every walk is one more reason to fall for the city again.' },
+      contactScript: { sr: 'javite nam se', en: 'get in touch' },
+      contactH1: { sr: 'Rezervacija i kontakt', en: 'Booking & contact' },
+      formTitle: { sr: 'Pošaljite nam poruku', en: 'Send us a message' },
+      fName: { sr: 'Ime i prezime', en: 'Full name' },
+      fPhone: { sr: 'Telefon', en: 'Phone' },
+      fEmail: { sr: 'E-mail', en: 'Email' },
+      fTour: { sr: 'Koja tura vas zanima?', en: 'Which tour interests you?' },
+      fMsg: { sr: 'Poruka (željeni termin, broj osoba...)', en: 'Message (preferred date, group size...)' },
+      fSend: { sr: 'Pošalji upit', en: 'Send inquiry' },
+      directLabel: { sr: 'Direktan kontakt', en: 'Direct contact' },
+      contactMeet: { sr: 'Na dogovorenoj lokaciji — tačne informacije dobijate pri prijavi. Prijave najkasnije 4h pre šetnje.', en: 'At an agreed location — exact details are shared upon registration. Register at the latest 4h before the walk.' },
+      followLabel: { sr: 'Pratite nas', en: 'Follow us' },
+      footBrand: { sr: 'Vođene ture Beograda', en: 'Guided Tours of Belgrade' },
+      footNav: { sr: 'Navigacija', en: 'Navigation' },
+      footContact: { sr: 'Kontakt', en: 'Contact' },
+      footCity: { sr: 'Beograd, Srbija', en: 'Belgrade, Serbia' },
+      phArchive: { sr: 'arhivska fotka', en: 'archival photo' },
+      phPhoto: { sr: 'fotografija', en: 'photo' },
+      phGroup: { sr: 'grupa na šetnji', en: 'group on a walk' },
+      phPortrait: { sr: 'portret · Sanja Đaković', en: 'portrait · Sanja Đaković' },
+    };
+    const L = {}; for (const k in T) L[k] = T[k][lang];
+
+    const nav = ['home', 'ture', 'programi', 'onama', 'kontakt'].map(key => ({
+      label: T.nav[key][lang], color: p === key ? '#8f2d2d' : '#2a2318', on: () => this.go(key),
+    }));
+
+    const TD = {
+      ljubavna1: { num: 'Br. 01', accent: OX, tag: { sr: 'Romansa', en: 'Romance' }, title: { sr: 'Ljubavna šetnja Beogradom', en: 'Love Walk through Belgrade' }, desc: { sr: 'Ljubavne priče Ive Andrića, Nušića, Crnjanskog i Jelisavete Načić.', en: 'Love stories of Ivo Andrić, Nušić, Crnjanski and Jelisaveta Načić.' }, sub: { sr: 'Andrić, Nušić, Crnjanski, Načić', en: 'Andrić, Nušić, Crnjanski, Načić' }, place: { sr: "fontana „Devojka sa krčagom“, Pionirski park", en: "“Girl with a Pitcher” fountain, Pionirski Park" }, dur: { sr: "oko 2,5h", en: "about 2.5h" } },
+      kraljpetar: { num: 'Br. 02', accent: GOLD, tag: { sr: 'Istorija', en: 'History' }, title: { sr: 'Ulica kralja Petra – istorija grada u 1000 koraka', en: 'King Peter Street – the city in 1000 steps' }, desc: { sr: 'Istorija grada u 1000 koraka, kroz jednu od najlepših ulica Beograda.', en: 'The city\u2019s history in 1000 steps, along one of Belgrade\u2019s finest streets.' }, sub: { sr: 'Kroz jednu od najlepših ulica', en: 'Along one of the finest streets' }, place: { sr: "Zgrada Bogoslovskog fakulteta, Kralja Petra 2", en: "Faculty of Theology building, Kralja Petra 2" }, dur: { sr: "oko 2,5h", en: "about 2.5h" } },
+      zaduzbinari: { num: 'Br. 03', accent: GOLD, tag: { sr: 'Heroji', en: 'Heroes' }, title: { sr: 'Zadužbinari – plemeniti ljudi velikog srca', en: 'The Benefactors – noble, big-hearted people' }, desc: { sr: 'Plemeniti ljudi velikog srca koji su ostavili trajan trag u gradu.', en: 'Noble, big-hearted people who left a lasting mark on the city.' }, sub: { sr: 'Plemeniti ljudi velikog srca', en: 'Noble, big-hearted people' }, place: { sr: "Trg Nikole Pašića", en: "Nikola Pašić Square" }, dur: { sr: "oko 2,5h", en: "about 2.5h" } },
+      kuda: { num: 'Br. 04', accent: GOLD, tag: { sr: 'Noćni život', en: 'Nightlife' }, title: { sr: 'Kuda ćemo večeras? – istorija zabave u Beogradu', en: 'Where to tonight? – a history of Belgrade nightlife' }, desc: { sr: 'Zabava u Beogradu do II svetskog rata — posela, maskenbali, balovi, bioskopi, kafane.', en: 'Entertainment in pre-WWII Belgrade — gatherings, masquerades, balls, cinemas, taverns.' }, sub: { sr: 'Zabava u Beogradu do II sv. rata', en: 'Entertainment in pre-WWII Belgrade' }, place: { sr: "fontana „Borba“, Kalemegdanski park", en: "“Borba” fountain, Kalemegdan Park" }, dur: { sr: "oko 2,5h", en: "about 2.5h" } },
+      dame: { num: 'Br. 05', accent: GOLD, tag: { sr: 'Portreti', en: 'Portraits' }, title: { sr: 'Dame, od mnogih hrabrosti stvorene', en: 'Ladies made of great courage' }, desc: { sr: 'Priče o snažnim i inspirativnim ženama Beograda.', en: 'Stories of the strong and inspiring women of Belgrade.' }, sub: { sr: 'Priče o snažnim ženama Beograda', en: 'Stories of Belgrade\u2019s strong women' }, place: { sr: "Plato „Politike“", en: "“Politika” plateau" }, dur: { sr: "oko 2,5h", en: "about 2.5h" } },
+      ljubavna2: { num: 'Br. 06', accent: OX, tag: { sr: 'Romansa', en: 'Romance' }, title: { sr: 'Ljubavna šetnja Beogradom 2 – Kad bih se ponovo rodio opet bih samo tebe voleo', en: 'Love Walk through Belgrade 2 – “If I were born again, I’d love only you”' }, desc: { sr: '„Kad bih se ponovo rodio, opet bih samo tebe voleo“ — Olja Ivanjicki, Deroko, Anica Savić Rebac.', en: '“If I were born again, I\u2019d love only you” — Olja Ivanjicki, Deroko, Anica Savić Rebac.' }, sub: { sr: '„Kad bih se ponovo rodio...“', en: '“If I were born again...”' }, place: { sr: "Narodna biblioteka, Kosančićev venac", en: "National Library, Kosančićev venac" }, dur: { sr: "oko 2,5h", en: "about 2.5h" } },
+      policijske: { num: 'Br. 07', accent: OX, tag: { sr: 'Misterija', en: 'Mystery' }, title: { sr: 'Iz policijskih beležnica – Ubistva i zavere u Beogradu', en: 'From the police files – murders and conspiracies in Belgrade' }, desc: { sr: 'Ubistva i zavere u Beogradu do II svetskog rata — istinite priče iz crne hronike.', en: 'Murders and conspiracies in pre-WWII Belgrade — true stories from the crime chronicles.' }, sub: { sr: 'Ubistva i zavere — crna hronika', en: 'Murders & conspiracies — crime files' }, place: { sr: "Hotel „Palas“, Topličin venac 23", en: "Hotel “Palas”, Topličin venac 23" }, dur: { sr: "oko 2,5h", en: "about 2.5h" } },
+      dorcol: { num: 'Br. 08', accent: OX, tag: { sr: 'Romansa', en: 'Romance' }, title: { sr: 'Ljubavna šetnja Dorćolom', en: 'Love Walk through Dorćol' }, desc: { sr: 'Romantične priče stanovnika starog Dorćola.', en: 'Romantic tales of the residents of old Dorćol.' }, sub: { sr: 'Romantične priče starog Dorćola', en: 'Romantic tales of old Dorćol' }, place: { sr: "Dom vojske Srbije, Braće Jugovića 16", en: "Serbian Army Hall, Braće Jugovića 16" }, dur: { sr: "oko 2,5h", en: "about 2.5h" } },
+      fenjeri: { num: 'Br. 09', accent: OX, tag: { sr: 'Misterija', en: 'Mystery' }, title: { sr: 'Crveni fenjeri u Beogradu', en: 'Red lanterns of Belgrade' }, desc: { sr: 'Šokantna, skrivena istorija grada posle mraka.', en: 'The shocking, hidden history of the city after dark.' }, sub: { sr: 'Šokantna istorija grada', en: 'The shocking history of the city' }, place: { sr: "Brankov most, Karađorđeva ulica", en: "Branko’s Bridge, Karađorđeva street" }, dur: { sr: "oko 1,5h", en: "about 1.5h" } },
+      znameniti: { num: 'Br. 10', accent: GOLD, tag: { sr: 'Portreti', en: 'Portraits' }, title: { sr: 'Znameniti Srbi', en: 'Distinguished Serbs' }, desc: { sr: 'Priče o velikanima koji su obeležili srpsku istoriju i kulturu.', en: 'Stories of the great figures who shaped Serbian history and culture.' }, sub: { sr: 'Velikani srpske istorije', en: 'Great figures of Serbian history' }, place: { sr: "Porta Saborne crkve, Kneza Sime Markovića 3", en: "Cathedral churchyard, Kneza Sime Markovića 3" }, dur: { sr: "oko 2h", en: "about 2h" } },
+      muzej1: { num: 'Br. 11', accent: OX, tag: { sr: 'Romansa', en: 'Romance' }, title: { sr: 'Ljubav u muzeju', en: 'Love in the museum' }, desc: { sr: 'Ljubavne priče ispričane kroz remek-dela Narodnog muzeja.', en: 'Love stories told through the masterpieces of the National Museum.' }, sub: { sr: 'Ljubav kroz remek-dela muzeja', en: 'Love through museum masterpieces' }, place: { sr: "Narodni muzej, Vasina 2", en: "National Museum, Vasina 2" }, dur: { sr: "oko 2h", en: "about 2h" } },
+      muzej2: { num: 'Br. 12', accent: OX, tag: { sr: 'Romansa', en: 'Romance' }, title: { sr: 'Ljubav u muzeju 2', en: 'Love in the museum 2' }, desc: { sr: 'Nastavak šetnje kroz ljubavne priče skrivene u umetnosti.', en: 'A sequel walk through the love stories hidden in art.' }, sub: { sr: 'Nastavak priča iz muzeja', en: 'More stories from the museum' }, place: { sr: "Narodni muzej, Vasina 2", en: "National Museum, Vasina 2" }, dur: { sr: "oko 1,5h", en: "about 1.5h" } },
+    };
+    const order = ['ljubavna1', 'kraljpetar', 'zaduzbinari', 'kuda', 'dame', 'ljubavna2', 'policijske', 'dorcol', 'fenjeri', 'znameniti', 'muzej1', 'muzej2'];
+    const clWhen = lang === 'sr' ? 'na upit' : 'on request';
+    const clRes = lang === 'sr' ? 'obavezna' : 'required';
+    const FIMG = { ljubavna1: 'assets/tura-ljubavna.png', policijske: 'assets/tura-policijske.jpg', fenjeri: 'assets/tura-fenjeri.jpg', kraljpetar: 'uploads/ulica kralja petra - istorija grada u 1000 koraka.jpg', zaduzbinari: 'uploads/Zadužbini-plemeniti ljudi velikog srca.jpg', kuda: 'uploads/Kuda-ćemo-večeras_photo-400x300.jpg', dame: 'uploads/dame, od mnogih hrabrosti stvorene.jpg', ljubavna2: 'uploads/ljubavna šetnja beogradom 2.png', dorcol: 'uploads/ljubavna šetnja dorćolom.jpg', znameniti: 'uploads/znameniti srbi.jpg', muzej1: 'uploads/ljubav u muzeju.jpg', muzej2: 'uploads/ljubav u muzeju 2.jpg' };
+    const tours = order.map(k => ({ num: TD[k].num, accent: OX, tag: TD[k].tag[lang], title: TD[k].title[lang], img: FIMG[k] || null, hasImg: !!FIMG[k], noImg: !FIMG[k], when: clWhen, place: TD[k].place[lang], dur: TD[k].dur[lang], res: clRes, open: (kk => () => this.openTour(kk))(k) }));
+    const featured = ['ljubavna1', 'policijske', 'fenjeri'].map(k => ({ key: k, accent: TD[k].accent, tag: TD[k].tag[lang], title: TD[k].title[lang], desc: TD[k].desc[lang], img: FIMG[k], open: () => this.openTour(k) }));
+
+    const DPARAS = {
+      ljubavna1: { sr: [
+        'Ljubav je osećanje koje nadahnjuje i inspiriše. Daje posebnu snagu i čini da možemo da učinimo i ono što nam se na prvi pogled čini nemogućim. Naš grad je oduvek bio grad ljubavi. Upravo iz tog razloga „Ljubavna šetnja Beogradom“ i započinje najstarijom ljubavnom pričom čija se radnja dešava u našem gradu. Beogradski Romeo i Julija, kako ih je nazvao Branislav Nušić su imali mnogo prepreka, ali vođeni ljubavlju su ih prevladali uz pomoć haremskog jezika udvaranja.',
+        '„Znam da se svuda i svagda može javiti Jelena, žena koje nema. Samo da ne prestanem da je iščekujem!“. Ovako u pripovetki „Jelena, žena koja nema“ piše Ivo Andrić. I čekao ju je strpljivo i sa puno ljubavi i na kraju, nakon 30. godina čekanja, i dočekao.',
+        'Prva ljubav Branislava Nušića je bila Persa, devojčica sa žutim čarapicama iz komšiluka, a trinaesta, sa kojom se oženio Darinka Đorđević koja je na elegantan način rešila njegov verenički „ultimatim“.',
+        '„A kad mi se glas, i oči, i dah, upokoje, Ti ćeš me, znam, uzeti na krilo svoje“. Ovi stihovi iz „Lamenta nad Beogradom“, najlepše himne našeg grada, su pronađeni iznad uzglavlja Vidosave Crnjanski, žene koja je neizmerno volela i poštovala svoga supruga.',
+        'Da se ljubav može roditi i u najgorim uslovima pokazuje i ljubav Jelisavete Načić, prve žene arhitekte u našoj zemlji koja je svog supruga upoznala u logoru „Nežidar“ tokom Prvog svetskog rata.',
+        'Ređajući priču na priču i lagano šetajući centrom grada provedemo 2,5h pričajući o ljubavi u svim njenim oblicima. Ljubav prema partneru, porodici, detetu, otadžbini, poslu... jer se ljubav kako kaže naš Nobelovac: „...ne može naći tamo gde je nema niti se može sakriti tamo gde je ima.“',
+        'Dobro došli na Ljubavnu šetnju Beogradom!',
+      ], en: [] },
+      policijske: { sr: [
+        'Beograd 19-tog veka je važio za siguran i bezbedan grad, gotovo bez kriminala. Tu i tamo se po arhivskim dokumentima može pronaći prijava krađe espapa (robe) iz radnje, nestanak veša sa štrika ili fotografije sa zida prvog beogradskog hotela „Kod jelena“. Vrhunac lopovskog bezobrazluka je predstavljala krađa 3 srebrne kašike iz kuće Vuka S. Karadžića.',
+        'A onda, sa ulaskom u novi vek, počinju i ozbiljni problemi sa kriminalom.',
+        'Misterija ubistva sobe broj 48 u hotelu „Palas“, koje je izvršeno po ugledu na „internacionalna veliko-varoška ubistva“. Ubistvo Eduarda, Ede, Markovića, generalnog direktora PRIZAD-a za koje se sumnjalo da iza njega stoje trgovci morfijumom koji je Kraljevina Jugoslavija izvozila preko PRIZAD-a, a ozbiljno se sumnjalo i na upletenost Trećeg rajha. Ubica industrijalca Đorđa Stanojevića je osuđen na smrtnu kaznu koju je izvršio dželat sa cilindrom i belim rukavicama...',
+        'Pričamo i o prvoj ženi atentatoru u Kraljevini Srbiji i misterioznoj smrti najbogatije Beograđanke svog vremena koja nikada nije rešena...',
+        'Pratimo tragove predratnih zločina u novoj krimi šetnji: „Iz policijskih beležnica – Ubistva i zavere u Beogradu“.',
+        'Dobro došli!',
+      ], en: [] },
+      fenjeri: { sr: [
+        'Dobrodošli na jednu neobičnu šetnju kroz Beograd tokom koje ćete čuti priču koju nećete naći u školskim knjigama! Tokom šetnje ćemo pratiti tragove i senke žitelja Beograda koji se retko pominje u zvaničnim istorijama. Pričaćemo o „javnim ženskama“, bordelima, ali i o kontroli morala, lečenju, cenama, pravilima i kaznama i svemu onome što je pratilo „najstariji zanat na svetu.“',
+        'Njihova radna mesta nosila su gotovo poetičan naziv: Zavodi za ljubav. Da, tako su se nazivali bordeli u starom Beogradu. Njihova delatnost bila je legalna, nadgledana i oporezovana. Devojke koje su radile u tim zavodima morale su da imaju zdravstvene knjižice i da redovno odlaze na lekarske preglede.',
+        'I nisu bile samo anonimne senke prošlosti. Ostala su zabeležena imena nekih od žena koje su bile čuvene u svom poslu. Bile su to: Marija Vlahinja — poznata po svojoj lepoti i klijentima koji su predstavljali tadašnju beogradsku elitu; Maca Šabčanka — koja je radila po luksuznijim beogradskim bordelima; Mica Stanica — poznata po otmenosti i manirima, a njene usluge su bile među najskupljima i Kata Nesiba — Turkinja koja se pokrstila u manastiru Rakovica... A jednu je kao anđela ovekovečio slikar Đorđe Krstić.',
+        'Ali pored ženske postojala je i muška prostitucija. U Beogradu je postojao i harem sa muškarcima, a finansiranje harema je bila budžetska stavka! Mesta muške prostitucije su najčešće bila — javna kupatila.',
+        'No iza zavodljivih osmeha i šapata iza zatvorenih vrata, krila se jedna mračnija stvarnost – strah od bolesti. Najčešća među njima bila je frenga ili vrenga – bolest koja je pretila i bogatima i siromašnima. A lek? Živa. Otrov koji je mogao spasiti, ali i uništiti. Postupak lečenja živom bio je poznat kao „kadženje“ ili „stavljanje pod kad“ i često se završavao fatalno.',
+        'Kroz ovu šetnju, saznaćete gde su se palili prvi crveni fenjeri u Beogradu, kako su od nelegalne postali legalna delatnost, a potom i kada su se (makar kao legalna delatnost) gasili.',
+        'Pridružite nam se na turi „Crveni fenjeri u Beogradu“ i otkrijte priče iz istorije grada koje sigurno do sada niste čuli!',
+      ], en: [] },
+    };
+    const MEET = { sr: 'fontana „Devojka sa krčagom“, Pionirski park', en: 'the “Girl with a Pitcher” fountain, Pionirski Park' };
+    const MEET_BY = {
+      policijske: { sr: 'Hotel „Palas“, Topličin venac 23 · Termin: na upit', en: 'Hotel “Palas”, Topličin venac 23 · Time: on request' },
+      fenjeri: { sr: 'Brankov most, Karađorđeva ulica · Termin: na upit', en: 'Brankov Bridge, Karađorđeva Street · Time: on request' },
+    };
+    const DUR_BY = {
+      fenjeri: { sr: 'Tura traje oko 1,5 sat.', en: 'The tour lasts about 1.5 hours.' },
+    };
+    const DFAQ = [
+      { q: { sr: 'Da li je potrebno da rezervišem turu unapred?', en: 'Do I need to book the tour in advance?' }, a: { sr: 'Da, molimo Vas da izvršite rezervaciju najkasnije 1 dan unapred.', en: 'Yes, please book at least 1 day in advance.' } },
+      { q: { sr: 'Postoji li minimum prijava za realizaciju ture?', en: 'Is there a minimum number of participants?' }, a: { sr: 'Da. Za realizaciju ture je potrebno minimalno 5 prijavljenih osoba.', en: 'Yes. A minimum of 5 registered guests is required.' } },
+      { q: { sr: 'Da li je tura raspoloživa preko cele godine?', en: 'Is the tour available all year round?' }, a: { sr: 'Tura je postavljena kao redovna u sezoni april–oktobar.', en: 'The tour runs regularly during the April–October season.' } },
+      { q: { sr: 'Da li je ovo pešačka tura?', en: 'Is this a walking tour?' }, a: { sr: 'Da, u pitanju je pešačka tura. Preporučljiva je udobna obuća.', en: 'Yes, it is a walking tour. Comfortable footwear is recommended.' } },
+      { q: { sr: 'Koliko traje tura?', en: 'How long does the tour last?' }, a: { sr: 'Tura traje oko 2,5 sata.', en: 'The tour lasts about 2.5 hours.' } },
+      { q: { sr: 'Postoji li mogućnost organizovanja ture u drugom terminu?', en: 'Can the tour be arranged at another time?' }, a: { sr: 'Da. Pozovite nas da se dogovorimo.', en: 'Yes. Call us to arrange it.' } },
+    ];
+    const naUpit = { sr: 'na upit', en: 'on request' };
+    const obavezna = { sr: 'obavezna', en: 'required' };
+    const libPlace = { sr: 'Biblioteka grada Beograda, Knez Mihailova 56', en: 'Belgrade City Library, Knez Mihailova 56' };
+    const dogovor = { sr: 'po dogovoru', en: 'by arrangement' };
+    const CD = [
+      { title: { sr: 'Beograd 19-tog veka', en: '19th-century Belgrade' }, when: naUpit, place: libPlace, dur: { sr: 'oko 2h', en: 'about 2h' }, res: obavezna },
+      { title: { sr: 'Centar grada – 2,5 časovna tura', en: 'City centre – 2.5-hour tour' }, when: naUpit, place: { sr: 'Savezna skupština', en: 'Federal Assembly' }, dur: { sr: 'oko 2.5 h', en: 'about 2.5h' }, res: obavezna },
+      { title: { sr: 'Beogradska tvrđava – Muzej istorije grada pod otvorenim nebom', en: 'Belgrade Fortress – open-air city history museum' }, when: naUpit, place: libPlace, dur: { sr: 'oko 2 h', en: 'about 2h' }, res: obavezna },
+      { title: { sr: 'Najbolje od Beograda', en: 'The best of Belgrade' }, when: naUpit, place: dogovor, dur: { sr: 'oko 5 h', en: 'about 5h' }, res: obavezna },
+      { title: { sr: 'Panoramska tura – mala „ekspres“ tura', en: 'Panoramic tour – short “express” tour' }, when: naUpit, place: dogovor, dur: { sr: 'oko 2 h', en: 'about 2h' }, res: obavezna },
+      { title: { sr: 'Beograd sa reka', en: 'Belgrade from the rivers' }, when: naUpit, place: dogovor, dur: { sr: 'oko 2 h', en: 'about 2h' }, res: obavezna },
+    ];
+    const CDPARAS = {};
+    const CIMG = { cl0: 'uploads/beograd 19-og veka.jpg', cl1: 'uploads/centar grada 2,5 časovna tura.jpg', cl2: 'uploads/beogradska tvrđava.jpg', cl3: 'uploads/najbolje od beograda.jpg', cl4: 'uploads/panoramska tura.jpg', cl5: 'uploads/beograd sa reka.jpg' };
+    const classics = CD.map((c, i) => ({ key: 'cl' + i, accent: OX, tag: (lang === 'sr' ? 'Klasična tura grada' : 'Classic city tour'), title: c.title[lang], when: c.when[lang], place: c.place[lang], dur: c.dur[lang], res: c.res[lang], img: CIMG['cl' + i] || null, hasImg: !!CIMG['cl' + i], noImg: !CIMG['cl' + i], open: (kk => () => this.openTour(kk))('cl' + i) }));
+
+    const resolveParas = (dp) => { if (!dp) return []; const a = dp[lang]; return (a && a.length) ? a : (dp.sr || []); };
+    const INFO = {};
+    Object.keys(TD).forEach(k => { INFO[k] = { title: TD[k].title[lang], tag: TD[k].tag[lang], accent: TD[k].accent, img: FIMG[k] || null, place: TD[k].place[lang], dur: TD[k].dur[lang], paras: resolveParas(DPARAS[k]) }; });
+    CD.forEach((c, i) => { INFO['cl' + i] = { title: c.title[lang], tag: (lang === 'sr' ? 'Klasična tura grada' : 'Classic city tour'), accent: GOLD, img: CIMG['cl' + i] || null, place: c.place[lang], dur: c.dur[lang], paras: resolveParas(CDPARAS['cl' + i]) }; });
+
+    let tourDetail = null;
+    if (this.state.selectedTour) {
+      const info = INFO[this.state.selectedTour];
+      if (info) {
+        const hasText = info.paras.length > 0;
+        tourDetail = {
+          img: info.img, hasImg: !!info.img, title: info.title, tag: info.tag, accent: info.accent,
+          paras: info.paras, hasText, noText: !hasText,
+          meet: info.place, phone: '+381 63 77 41 181', email: 'info@belgradeguidedtours.com',
+          faq: DFAQ.map((f, i) => ({ q: f.q[lang], a: (i === 4 ? (lang === 'sr' ? 'Tura traje ' + info.dur + '.' : 'The tour lasts ' + info.dur + '.') : f.a[lang]) })),
+        };
+      }
+    }
+
+    const dayShort = { sre: { sr: 'Sre', en: 'Wed' }, cet: { sr: 'Čet', en: 'Thu' }, pet: { sr: 'Pet', en: 'Fri' }, sub: { sr: 'Sub', en: 'Sat' }, ned: { sr: 'Ned', en: 'Sun' } };
+    const dayFull = { sre: { sr: 'Sreda', en: 'Wednesday' }, cet: { sr: 'Četvrtak', en: 'Thursday' }, pet: { sr: 'Petak', en: 'Friday' }, sub: { sr: 'Subota', en: 'Saturday' }, ned: { sr: 'Nedelja', en: 'Sunday' } };
+    const rows = [
+      ['sre', '01.07', 'dame', '18:00'], ['pet', '03.07', 'kraljpetar', '18:00'], ['sub', '04.07', 'ljubavna1', '18:00'],
+      ['ned', '05.07', 'dorcol', '18:00'], ['sre', '08.07', 'zaduzbinari', '18:00'], ['cet', '09.07', 'dame', '18:00'],
+      ['pet', '10.07', 'kuda', '18:00'], ['sub', '11.07', 'ljubavna2', '18:00'], ['ned', '12.07', 'policijske', '18:00'],
+      ['sre', '15.07', 'kuda', '18:00'], ['cet', '16.07', 'dame', '18:00'], ['pet', '17.07', 'kraljpetar', '18:00'],
+      ['sub', '18.07', 'ljubavna1', '18:00'], ['ned', '19.07', 'ljubavna2', '18:00'], ['sre', '22.07', 'zaduzbinari', '18:00'],
+      ['cet', '23.07', 'kraljpetar', '18:00'], ['pet', '24.07', 'fenjeri', '19:00'], ['sub', '25.07', 'policijske', '18:00'],
+      ['ned', '26.07', 'ljubavna2', '18:00'], ['sre', '29.07', 'dame', '18:00'], ['cet', '30.07', 'zaduzbinari', '18:00'],
+      ['pet', '31.07', 'kraljpetar', '18:00'],
+    ];
+    const program = rows.map(r => {
+      const td = TD[r[2]];
+      const dm = r[1].split('.');
+      return { date: dayShort[r[0]][lang] + ' · ' + r[1], day: dayFull[r[0]][lang], title: td.title[lang], sub: td.sub[lang], time: r[3], accent: td.accent, accentDark: td.accent === OX ? OX_D : GOLD_D, _d: new Date(2026, parseInt(dm[1], 10) - 1, parseInt(dm[0], 10)) };
+    });
+    const today = new Date(); today.setHours(0, 0, 0, 0);
+    let upcoming = program.filter(e => e._d >= today);
+    if (upcoming.length < 4) upcoming = upcoming.concat(program.filter(e => e._d < today));
+    const programTeaser = upcoming.slice(0, 4).map(e => ({ date: e.date, title: e.title, time: e.time, accentDark: e.accentDark }));
+
+    const REVIEWS = [
+      { quote: { sr: '„Prošetali smo pored kuća pored kojih smo hiljadu puta prošli — a nikad nismo znali šta se iza njih dogodilo. Neverovatno.“', en: '“We walked past houses we’d passed a thousand times — and never knew what happened behind them. Incredible.”' },
+        by: { sr: '— utisak sa Ljubavne šetnje', en: '— a note from the Love Walk' } },
+      { quote: { sr: '„Sanja priča kao da je i sama bila tamo. Dva sata su proletela, a grad više nikad nećemo gledati na isti način.“', en: '“Sanja tells it as if she’d been there herself. Two hours flew by, and we’ll never see the city the same way again.”' },
+        by: { sr: '— Milica, Iz policijskih beležnica', en: '— Milica, From the Police Files' } },
+      { quote: { sr: '„Vodila nas je kroz mračne ulice predratnog Beograda uz priče od kojih se ježiš. Najbolji provod uz istoriju.“', en: '“She led us through the dark streets of pre-war Belgrade with stories that give you chills. History has never been this fun.”' },
+        by: { sr: '— Nemanja, Crveni fenjeri', en: '— Nemanja, Red Lanterns' } },
+      { quote: { sr: '„Poklonili smo šetnju roditeljima za godišnjicu — bio je to najlepši poklon. Toplo, duhovito i pamtljivo.“', en: '“We gifted the walk to our parents for their anniversary — it was the loveliest present. Warm, witty and unforgettable.”' },
+        by: { sr: '— Jelena, Ljubavna šetnja', en: '— Jelena, the Love Walk' } },
+      { quote: { sr: '„Došli smo kao turisti, otišli kao zaljubljenici u Beograd. Svaka priča je bila mali dragulj.“', en: '“We came as tourists and left in love with Belgrade. Every story was a little gem.”' },
+        by: { sr: '— Ana, Ulica kralja Petra', en: '— Ana, King Peter Street' } },
+      { quote: { sr: '„Organizovali smo team building za firmu — kolege još pričaju o tome. Drugačije, pametno i zabavno.“', en: '“We organised a company team building — colleagues still talk about it. Different, clever and fun.”' },
+        by: { sr: '— Marko, privatna tura', en: '— Marko, private tour' } },
+      { quote: { sr: '„Mislila sam da poznajem svoj grad. Posle ove šetnje shvatila sam koliko sam priča prošla, a nisam ih čula.“', en: '“I thought I knew my city. After this walk I realised how many stories I’d walked past without hearing.”' },
+        by: { sr: '— Dragana, Dorćol', en: '— Dragana, Dorćol' } },
+    ];
+    this._reviewCount = REVIEWS.length;
+    const review = { quote: REVIEWS[this.state.reviewIdx].quote[lang], by: REVIEWS[this.state.reviewIdx].by[lang] };
+    const press = [
+      { name: 'RTS', href: 'https://www.rts.rs/lat/magazin/zanimljivosti/3473316/ljubavna-setnja-beogradom.html', logo: 'assets/logo-rts.png' },
+      { name: 'NOIZZ', href: 'https://noizz.rs/noizz-travel/ljubavna-setnja-beogradom-vraca-magiju-na-ulice/7dz6hqk', logo: 'assets/logo-noizz.jpg' },
+      { name: 'NOVOSTI', href: 'https://www.novosti.rs/vesti/beograd.74.html:731420-Beogradske-price-Ljubavna-setnja-Beogradom', logo: 'assets/logo-novosti.webp' },
+      { name: 'DANAS', href: 'https://www.danas.rs/vesti/beograd/turisticka-tura-ljubavna-setnja-beogradom/', logo: 'assets/logo-danas.gif' },
+      { name: 'POLITIKON', href: 'https://politikon.rs/2018/08/18/najstarija-ljubavna-prica-beograda-romeo-i-julija-s-dorcola/', logo: 'assets/logo-politikon.webp' },
+    ].map(m => ({ ...m, noLogo: !m.logo }));
+    return {
+      page: p, isHome: p === 'home', isTure: p === 'ture', isProgrami: p === 'programi', isONama: p === 'onama', isKontakt: p === 'kontakt',
+      showIntro: this.state.intro, skipIntro: this.skipIntro,
+      contactMenu: this.state.contactMenu, contactClosed: !this.state.contactMenu, toggleContact: this.toggleContact, closeContact: this.closeContact,
+      isMobile: this.state.isMobile, notMobile: !this.state.isMobile, menuOpen: this.state.menuOpen, toggleMenu: this.toggleMenu,
+      tourDetail, closeTour: this.closeTour, bookFromDetail: this.bookFromDetail,
+      L, nav, tours, featured, classics, program, programTeaser,
+      review, reviewKey: this.state.reviewIdx, prevReview: this.prevReview, nextReview: this.nextReview,
+      press,
+      srColor: lang === 'sr' ? '#8f2d2d' : '#9c8f70', enColor: lang === 'en' ? '#8f2d2d' : '#9c8f70',
+      setSr: () => this.setLang('sr'), setEn: () => this.setLang('en'),
+      go: this.go, goHome: () => this.go('home'), goTure: () => this.go('ture'), goProgrami: () => this.go('programi'), goKontakt: () => this.go('kontakt'),
+      goBook: (e) => { if (e && e.stopPropagation) e.stopPropagation(); this.go('kontakt'); },
+    };
+  }
+}
+</script>
+</body>
+</html>
