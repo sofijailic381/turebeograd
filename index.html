@@ -249,7 +249,7 @@
       </section>
 
       <section style="padding:clamp(40px,6vw,64px) clamp(20px,5vw,52px);">
-        <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); column-gap:28px; row-gap:0;">
+        <div style="display:grid; grid-template-columns:{{ tureCols }}; column-gap:28px; row-gap:0;">
           <sc-for list="{{ tours }}" as="t" hint-placeholder-count="12">
             <div onClick="{{ t.open }}" style="cursor:pointer; background:#f6efdd; border:1px solid #d8cbaa; display:grid; grid-template-rows:subgrid; grid-row:span 6; row-gap:0; margin-bottom:28px;" style-hover="border-color:#8f2d2d;">
               <div style="height:210px; overflow:hidden; background:repeating-linear-gradient(48deg,#e2d6ba,#e2d6ba 10px,#e8ddc4 10px,#e8ddc4 20px); position:relative; display:flex; align-items:flex-start; justify-content:space-between; padding:14px; font-family:'JetBrains Mono',monospace; font-size:10px; letter-spacing:1px; color:#94875f; text-transform:uppercase;">
@@ -279,7 +279,7 @@
           <div style="font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:3px; text-transform:uppercase; color:#8f2d2d;">{{ L.discoverKicker }}</div>
           <h2 style="font-family:'Libre Caslon Display',serif; font-size:clamp(26px,6.5vw,40px); margin-top:10px;">{{ L.classicsH }}</h2>
         </div>
-        <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); column-gap:28px; row-gap:0;">
+        <div style="display:grid; grid-template-columns:{{ tureCols }}; column-gap:28px; row-gap:0;">
           <sc-for list="{{ classics }}" as="c" hint-placeholder-count="6">
             <div onClick="{{ c.open }}" style="cursor:pointer; background:#f6efdd; border:1px solid #d8cbaa; display:grid; grid-template-rows:subgrid; grid-row:span 6; row-gap:0; margin-bottom:28px;" style-hover="border-color:#8f2d2d;">
               <div style="height:210px; overflow:hidden; background:repeating-linear-gradient(48deg,#e2d6ba,#e2d6ba 10px,#e8ddc4 10px,#e8ddc4 20px); position:relative; display:flex; align-items:flex-start; padding:14px; font-family:'JetBrains Mono',monospace; font-size:10px; letter-spacing:1px; color:#94875f; text-transform:uppercase;"><sc-if value="{{ c.hasImg }}" hint-placeholder-val="{{ false }}"><img src="{{ c.img }}" alt="{{ c.title }}" style="position:absolute; inset:0; width:100%; height:100%; object-fit:cover;"></sc-if><sc-if value="{{ c.noImg }}" hint-placeholder-val="{{ true }}"><span style="position:relative;">{{ L.phPhoto }}</span></sc-if></div>
@@ -813,7 +813,7 @@ class Component extends DCLogic {
       page: p, isHome: p === 'home', isTure: p === 'ture', isProgrami: p === 'programi', isONama: p === 'onama', isKontakt: p === 'kontakt',
       showIntro: this.state.intro, skipIntro: this.skipIntro,
       contactMenu: this.state.contactMenu, contactClosed: !this.state.contactMenu, toggleContact: this.toggleContact, closeContact: this.closeContact,
-      isMobile: this.state.isMobile, notMobile: !this.state.isMobile, menuOpen: this.state.menuOpen, toggleMenu: this.toggleMenu,
+      isMobile: this.state.isMobile, notMobile: !this.state.isMobile, tureCols: this.state.isMobile ? 'minmax(0,1fr)' : 'repeat(3,minmax(0,1fr))', menuOpen: this.state.menuOpen, toggleMenu: this.toggleMenu,
       tourDetail, closeTour: this.closeTour, bookFromDetail: this.bookFromDetail,
       L, nav, tours, featured, classics, program, programTeaser,
       review, reviewKey: this.state.reviewIdx, prevReview: this.prevReview, nextReview: this.nextReview,
